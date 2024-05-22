@@ -1,0 +1,12 @@
+stages:
+  - build
+  - lint
+  - test
+  - semver
+  - release
+  - trigger
+
+include:
+  - project: 'gsb11/gitlab-scripts'
+    ref: main
+    file: 'default-extension.yml'

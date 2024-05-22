@@ -1,0 +1,4 @@
+.composer
+composer.lock
+.DS_Store
+/auth.json
