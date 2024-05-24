@@ -34,7 +34,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 class ModuleController
 {
     public function __construct(
-        private readonly ModuleTemplateFactory $moduleTemplateFactory,
+        private readonly ModuleTemplateFactory $templateFactory,
         private readonly ResponseFactory $responseFactory,
         private readonly StreamFactory $streamFactory,
         private readonly SiteConfigurationExportService $exportService,
@@ -45,7 +45,7 @@ class ModuleController
      */
     public function handleRequest(ServerRequestInterface $request): ResponseInterface
     {
-        $moduleTemplate = $this->moduleTemplateFactory->create($request);
+        $moduleTemplate = $this->templateFactory->create($request);
         $moduleTemplate->setTitle(
             $this->getLanguageService()->sL(
                 'LLL:EXT:siteconfig_impexp/Resources/Private/Language/locallang.xlf:module.title'

@@ -86,15 +86,17 @@ class SiteConfigurationExportService
 
         if (is_dir($fullPath)) {
             $zip->addEmptyDir($file);
-        } else {
-            $fileContents = $this->getFileContents($fullPath);
-
-            if (pathinfo($fullPath, PATHINFO_EXTENSION) == 'yaml') {
-                $fileContents = $this->processFileRelations($zip, $fileContents);
-            }
-
-            $zip->addFromString($file, $fileContents);
+            return;
         }
+
+        $fileContents = $this->getFileContents($fullPath);
+
+        if (pathinfo($fullPath, PATHINFO_EXTENSION) == 'yaml') {
+            $fileContents = $this->processFileRelations($zip, $fileContents);
+        }
+
+        $zip->addFromString($file, $fileContents);
+
     }
 
     public function getFileContents(string $fileName): string
