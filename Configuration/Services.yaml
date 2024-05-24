@@ -1,0 +1,12 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    public: false
+
+  ITZBund\SiteconfigImpexp\:
+    resource: '../Classes/*'
+    exclude: '../Classes/Domain/Model/*'
+
+  ITZBund\SiteconfigImpexp\Controller\ModuleController:
+    tags: ['backend.controller']

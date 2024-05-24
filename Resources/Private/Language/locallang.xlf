@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns:t3="http://typo3.org/schemas/xliff" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" original="EXT:siteconfig_impexp/Resources/Private/Language/locallang.xlf" datatype="plaintext" product-name="siteconfig_impexp" date="2024-05-24T10:57:38+01:00">
+		<header></header>
+		<body>
+			<trans-unit id="module.title" resname="module.title">
+				<source>Site Configuration Im-/Export</source>
+			</trans-unit>
+			<trans-unit id="card.export.title" resname="card.export.title">
+				<source>Export</source>
+			</trans-unit>
+			<trans-unit id="card.export.subtitle" resname="card.export.subtitle">
+				<source>Site Configuration Export</source>
+			</trans-unit>
+			<trans-unit id="card.export.description" resname="card.export.description">
+				<source>Exports the current site configuration with all related files and settings.</source>
+			</trans-unit>
+			<trans-unit id="card.export.button" resname="card.export.button">
+				<source>Export Site Configuration</source>
+			</trans-unit>
+
+			<trans-unit id="module.export.title" resname="module.export.title">
+				<source>Export Site Configuration</source>
+			</trans-unit>
+			<trans-unit id="module.export.description" resname="module.export.description">
+				<source>Export site configuration to zip file. The site configuration will be put together in a zip file and your browser will start the download shortly.</source>
+			</trans-unit>
+			<trans-unit id="module.export.button" resname="module.export.button">
+				<source>Export and download</source>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

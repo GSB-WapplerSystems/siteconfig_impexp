@@ -1,0 +1,50 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+
+<f:layout name="Module" />
+
+<f:section name="Content">
+    <h1><f:translate key="LLL:EXT:siteconfig_impexp/Resources/Private/Language/locallang.xlf:module.title" /></h1>
+
+    <div class="card-container">
+
+        <div class="card card-size-fixed-small">
+
+            <f:render
+                partial="Card/Header"
+                arguments="{
+                    title: '{f:translate(key: \'LLL:EXT:siteconfig_impexp/Resources/Private/Language/locallang.xlf:card.export.title\')}',
+                    subtitle: '{f:translate(key: \'LLL:EXT:siteconfig_impexp/Resources/Private/Language/locallang.xlf:card.export.subtitle\')}',
+                    icon: 'EXT:core/Resources/Public/Icons/T3Icons/svgs/actions/actions-file-t3d-download.svg'
+                }"
+            />
+
+            <div class="card-body">
+                <p class="card-text"><f:translate key="LLL:EXT:siteconfig_impexp/Resources/Private/Language/locallang.xlf:card.export.description" /></p>
+            </div>
+            <div class="card-footer">
+                <a role="button" class="btn btn-default" href="{f:be.uri(route: 'site_impexp', parameters: '{action: \'export\'}')}">
+                    <f:translate key="LLL:EXT:siteconfig_impexp/Resources/Private/Language/locallang.xlf:card.export.button" />
+                </a>
+            </div>
+        </div>
+
+        <f:comment>
+        <!--
+        @TODO implement with #ITZBUNDPHP-2084
+        <div class="card card-size-fixed-small">
+
+            <f:render partial="Card/Header" arguments="{ title: 'Import', subtitle: 'Site Configuration Import', icon: 'EXT:core/Resources/Public/Icons/T3Icons/svgs/actions/actions-file-t3d-upload.svg'}" />
+
+            <div class="card-body">
+                <p class="card-text">Upload and import a previously exported site configuration<br /><br /><strong>Caution:</strong> this overwrites the currently active configuration</p>
+            </div>
+            <div class="card-footer">
+                <a role="button" class="btn btn-default" href="{f:be.uri(route: 'site_impexp', parameters: '{action: \'import\'}')}">Import Site Configuration from file</a>
+            </div>
+        </div>
+        -->
+        </f:comment>
+
+    </div>
+
+</f:section>

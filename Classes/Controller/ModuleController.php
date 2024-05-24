@@ -1,0 +1,107 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of the package itzbund/siteconfig_impexp of the GSB 11 Project by ITZBund.
+ *
+ * Copyright (C) 2024 Bundesrepublik Deutschland, vertreten durch das
+ * BMI/ITZBund. Author: Willi Wehmeier
+ *
+ * It is free software; you can redistribute it and/or modify it under
+ * the terms of the GNU General Public License, either version 3
+ * of the License, or any later version.
+ *
+ * For the full copyright and license information, please read the
+ * LICENSE.txt file that was distributed with this source code.
+ *
+ * The TYPO3 project - inspiring people to share!
+ */
+
+namespace ITZBund\SiteconfigImpexp\Controller;
+
+use ITZBund\SiteconfigImpexp\Service\SiteConfigurationExportService;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use TYPO3\CMS\Backend\Template\ModuleTemplate;
+use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
+use TYPO3\CMS\Core\Http\PropagateResponseException;
+use TYPO3\CMS\Core\Http\ResponseFactory;
+use TYPO3\CMS\Core\Http\StreamFactory;
+use TYPO3\CMS\Core\Localization\LanguageService;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
+
+class ModuleController
+{
+    public function __construct(
+        private readonly ModuleTemplateFactory $moduleTemplateFactory,
+        private readonly ResponseFactory $responseFactory,
+        private readonly StreamFactory $streamFactory,
+        private readonly SiteConfigurationExportService $exportService,
+    )
+    {
+    }
+
+    /**
+     * @throws PropagateResponseException
+     */
+    public function handleRequest(ServerRequestInterface $request): ResponseInterface
+    {
+        $moduleTemplate = $this->moduleTemplateFactory->create($request);
+        $moduleTemplate->setTitle(
+            $this->getLanguageService()->sL(
+                'LLL:EXT:siteconfig_impexp/Resources/Private/Language/locallang.xlf:module.title'
+            )
+        );
+
+        $action = $request->getQueryParams()['action'] ?? 'overview';
+
+        return match ($action) {
+            'import' => $this->startImportAction($moduleTemplate),
+            'export' => $this->startExportAction($moduleTemplate),
+            'createExport' => $this->createExportAction(),
+            default => $this->chooseAction($moduleTemplate),
+        };
+    }
+
+    public function chooseAction(ModuleTemplate $view): ResponseInterface
+    {
+        return $view->renderResponse('Choose');
+    }
+
+    public function startImportAction(ModuleTemplate $view): ResponseInterface
+    {
+        return $view->renderResponse('StartImport');
+    }
+
+    public function startExportAction(ModuleTemplate $view): ResponseInterface
+    {
+        return $view->renderResponse('StartExport');
+    }
+
+    /**
+     * @throws PropagateResponseException
+     */
+    public function createExportAction(): ResponseInterface
+    {
+        $fileName = 'site_configuration_export_' . date('YmdHi', $GLOBALS['EXEC_TIME']) . '.zip';
+
+        $filePath = $this->exportService->createArchive();
+
+        $response = $this->responseFactory->createResponse()
+            ->withHeader('Cache-Control', 'private') // Must not be cached by a shared cache, such as a proxy server
+            ->withHeader('Content-Disposition', sprintf('attachment; filename="%s"', $fileName))
+            ->withHeader('Content-Length', (string) filesize($filePath))
+            ->withHeader('Content-Type', 'application/zip')
+            ->withBody($this->streamFactory->createStreamFromFile($filePath));
+
+        GeneralUtility::unlink_tempfile($filePath);
+
+        throw new PropagateResponseException($response, 200);
+    }
+
+    public function getLanguageService(): LanguageService
+    {
+        return $GLOBALS['LANG'];
+    }
+}

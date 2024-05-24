@@ -1,0 +1,138 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of the package itzbund/siteconfig_impexp of the GSB 11 Project by ITZBund.
+ *
+ * Copyright (C) 2024 Bundesrepublik Deutschland, vertreten durch das
+ * BMI/ITZBund. Author: Willi Wehmeier
+ *
+ * It is free software; you can redistribute it and/or modify it under
+ * the terms of the GNU General Public License, either version 3
+ * of the License, or any later version.
+ *
+ * For the full copyright and license information, please read the
+ * LICENSE.txt file that was distributed with this source code.
+ *
+ * The TYPO3 project - inspiring people to share!
+ */
+
+namespace ITZBund\SiteconfigImpexp\Service;
+
+use TYPO3\CMS\Core\Core\Environment;
+use TYPO3\CMS\Core\LinkHandling\Exception\UnknownLinkHandlerException;
+use TYPO3\CMS\Core\LinkHandling\LinkService;
+use TYPO3\CMS\Core\Resource\File;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
+use ZipArchive;
+
+class SiteConfigurationExportService
+{
+    private string $sitesPath;
+
+    public function __construct(
+        private readonly LinkService $linkService,
+    )
+    {
+        $this->sitesPath = Environment::getConfigPath() . '/sites/';
+    }
+
+    public function createArchive(): string
+    {
+        $files = $this->getFilesAndFoldersInSiteConfigsPath();
+
+        $temporaryPath = GeneralUtility::tempnam('siteconfig_export_');
+
+        $zip = new ZipArchive();
+        $zip->open($temporaryPath, ZipArchive::CREATE | ZipArchive::OVERWRITE);
+
+        $this->addFilesToArchive($zip, $files);
+
+        $zip->close();
+
+        return $temporaryPath;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function getFilesAndFoldersInSiteConfigsPath(): array
+    {
+        $files = GeneralUtility::getAllFilesAndFoldersInPath(
+            fileArr: [], // preselected files
+            path: $this->sitesPath,
+            regDirs: true,
+            recursivityLevels: PHP_INT_MAX,
+        );
+
+        // Make paths relative to extension root directory.
+        $files = GeneralUtility::removePrefixPathFromList($files, $this->sitesPath);
+        return is_array($files) ? $files : [];
+    }
+
+    /**
+     * @param array<int,string> $files
+     */
+    public function addFilesToArchive(ZipArchive $zip, array $files): void
+    {
+        foreach ($files as $file) {
+            $this->addFileToArchive($zip, $file);
+        }
+    }
+
+    public function addFileToArchive(ZipArchive $zip, string $file): void
+    {
+        $fullPath = $this->sitesPath . $file;
+
+        if (is_dir($fullPath)) {
+            $zip->addEmptyDir($file);
+        } else {
+            $fileContents = $this->getFileContents($fullPath);
+
+            if (pathinfo($fullPath, PATHINFO_EXTENSION) == 'yaml') {
+                $fileContents = $this->processFileRelations($zip, $fileContents);
+            }
+
+            $zip->addFromString($file, $fileContents);
+        }
+    }
+
+    public function getFileContents(string $fileName): string
+    {
+        return is_readable($fileName) ? (string)file_get_contents($fileName) : '';
+    }
+
+    public function processFileRelations(ZipArchive $zip, string $content): string
+    {
+
+        return preg_replace_callback(
+            '/t3\:\/\/file\?uid=[0-9]+/',
+            function (array $matches) use ($zip) {
+                return $this->addFileFromIdentifierToZip($zip, $matches[0]);
+            },
+            $content
+        ) ?? '';
+    }
+
+    /**
+     * @return string The soft-link file identifier without the sys_file uid
+     */
+    public function addFileFromIdentifierToZip(ZipArchive $zip, string $item): string
+    {
+        try {
+            $linkResource = $this->linkService->resolve($item);
+        } catch (UnknownLinkHandlerException) {
+            return $item;
+        }
+
+        /** @var File $file */
+        $file = $linkResource['file'];
+
+        $path = '_storage/' . preg_replace('/([0-9]+)\:/', '$1', $file->getCombinedIdentifier());
+
+        $zip->addFromString($path, $file->getContents());
+
+        return 't3://file?identifier=' . $file->getCombinedIdentifier();
+    }
+}
