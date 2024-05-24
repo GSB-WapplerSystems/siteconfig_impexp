@@ -38,9 +38,7 @@ class ModuleController
         private readonly ResponseFactory $responseFactory,
         private readonly StreamFactory $streamFactory,
         private readonly SiteConfigurationExportService $exportService,
-    )
-    {
-    }
+    ) {}
 
     /**
      * @throws PropagateResponseException

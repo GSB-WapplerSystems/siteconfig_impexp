@@ -104,7 +104,6 @@ class SiteConfigurationExportService
 
     public function processFileRelations(ZipArchive $zip, string $content): string
     {
-
         return preg_replace_callback(
             '/t3\:\/\/file\?uid=[0-9]+/',
             function (array $matches) use ($zip) {
