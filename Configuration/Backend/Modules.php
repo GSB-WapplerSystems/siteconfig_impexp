@@ -31,5 +31,5 @@ return [
                 'target' => \ITZBund\SiteconfigImpexp\Controller\ModuleController::class . '::handleRequest',
             ],
         ],
-    ]
+    ],
 ];

@@ -91,7 +91,7 @@ class ModuleController
         $response = $this->responseFactory->createResponse()
             ->withHeader('Cache-Control', 'private') // Must not be cached by a shared cache, such as a proxy server
             ->withHeader('Content-Disposition', sprintf('attachment; filename="%s"', $fileName))
-            ->withHeader('Content-Length', (string) filesize($filePath))
+            ->withHeader('Content-Length', (string)filesize($filePath))
             ->withHeader('Content-Type', 'application/zip')
             ->withBody($this->streamFactory->createStreamFromFile($filePath));
 

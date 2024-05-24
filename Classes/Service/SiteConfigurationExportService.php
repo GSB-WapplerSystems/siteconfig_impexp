@@ -33,8 +33,7 @@ class SiteConfigurationExportService
 
     public function __construct(
         private readonly LinkService $linkService,
-    )
-    {
+    ) {
         $this->sitesPath = Environment::getConfigPath() . '/sites/';
     }
 
