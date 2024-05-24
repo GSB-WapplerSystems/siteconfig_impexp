@@ -11,7 +11,6 @@ errorHandling:
     errorHandler: Page
     errorContentSource: 't3://page?uid=52'
 favicon-16x16: 't3://file?uid=976'
-favicon-32x32: 't3://file?uid=887'
 languages:
   -
     title: Deutsch
@@ -24,11 +23,13 @@ languages:
     direction: ltr
     flag: de
     languageId: 0
+    another_identifier: 't3://file?uid=999'
     base: /
     solr_core_read: core_de
 logo-complete-toggle: false
 logo-text: ''
 rootPageId: 1
+favicon-32x32: 't3://file?uid=887'
 routeEnhancers:
   PageTypeSuffix:
     type: PageType
