@@ -96,7 +96,6 @@ class SiteConfigurationExportService
         }
 
         $zip->addFromString($file, $fileContents);
-
     }
 
     public function getFileContents(string $fileName): string
