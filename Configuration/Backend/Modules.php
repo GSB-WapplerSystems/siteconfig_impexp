@@ -25,7 +25,7 @@ return [
         'access' => 'user,group',
         'path' => '/module/site/impexp',
         'labels' => 'LLL:EXT:siteconfig_impexp/Resources/Private/Language/locallang_mod.xlf',
-        'iconIdentifier' => 'actions-extension-import',
+        'iconIdentifier' => 'siteconfig-impexp-module-icon',
         'routes' => [
             '_default' => [
                 'target' => \ITZBund\SiteconfigImpexp\Controller\ModuleController::class . '::handleRequest',
