@@ -7,12 +7,43 @@ namespace ITZBund\SiteconfigImpexp\Tests\Unit;
 use Codeception\Test\Unit;
 use ITZBund\SiteconfigImpexp\Service\SiteConfigurationExportService;
 use PHPUnit\Framework\Attributes\Test;
+use TYPO3\CMS\Core\Core\ApplicationContext;
+use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\LinkHandling\LinkService;
 use ZipArchive;
 
 class SiteConfigurationExportServiceTest extends Unit
 {
     protected bool $resetSingletonInstances = true;
+
+    #[Test]
+    public function constructorSetsSitesPath()
+    {
+        $pwd = '/var/www/html';
+
+        Environment::initialize(
+            new ApplicationContext('Development'),
+            true,
+            false,
+            $pwd,
+            $pwd . '/public',
+            $pwd . '/var',
+            $pwd . '/config/system',
+            $pwd . '/index.php',
+            'linux',
+        );
+
+        $linkService = $this->getMockBuilder(LinkService::class)
+            ->onlyMethods([])
+            ->getMock();
+
+        $subject = new SiteConfigurationExportService($linkService);
+
+        $reflection = new \ReflectionProperty(SiteConfigurationExportService::class, 'sitesPath');
+        $sitesPath = $reflection->getValue($subject);
+
+        $this->assertEquals('/var/www/html/config/system/sites/', $sitesPath);
+    }
 
     #[Test]
     public function processFileRelationsFetchesCorrectIdentifiers(): void
