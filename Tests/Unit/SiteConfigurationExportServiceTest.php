@@ -7,6 +7,7 @@ namespace ITZBund\SiteconfigImpexp\Tests\Unit;
 use Codeception\Test\Unit;
 use ITZBund\SiteconfigImpexp\Service\SiteConfigurationExportService;
 use PHPUnit\Framework\Attributes\Test;
+use TYPO3\CMS\Core\LinkHandling\LinkService;
 use ZipArchive;
 
 class SiteConfigurationExportServiceTest extends Unit
@@ -145,6 +146,49 @@ class SiteConfigurationExportServiceTest extends Unit
         $exportService->addFileToArchive($zipArchive, pathinfo($testFolder, PATHINFO_BASENAME));
 
         rmdir($testFolder);
+    }
+
+    #[Test]
+    public function addFileFromIdentifierToZipStoresFileAtCorrectPath()
+    {
+        $linkService = $this->getMockBuilder(LinkService::class)
+            ->onlyMethods(['resolve'])
+            ->getMock();
+
+        $file = $this->getMockBuilder(\TYPO3\CMS\Core\Resource\File::class)
+            ->disableOriginalConstructor()
+            ->onlyMethods(['getCombinedIdentifier', 'getContents'])
+            ->getMock();
+
+        $file->method('getContents')->willReturn('dummy file content');
+        $file->method('getCombinedIdentifier')->willReturn('1:/path/to/file/dummy.txt');
+
+
+        $linkService->expects(self::once())
+            ->method('resolve')
+            ->with('t3://file?uid=123')
+            ->willReturn([
+                'file' => $file
+            ]);
+
+        $zipArchive = $this->getMockBuilder(ZipArchive::class)
+            ->onlyMethods(['addFromString'])
+            ->getMock();
+
+        $zipArchive->expects(self::once())->method('addFromString')->with(
+            '_storage/1/path/to/file/dummy.txt',
+            'dummy file content'
+        );
+
+        $exportService = $this->getMockBuilder(SiteConfigurationExportService::class)
+            ->disableOriginalConstructor()
+            ->onlyMethods([])
+            ->getMock();
+
+        $reflection = new \ReflectionProperty(SiteConfigurationExportService::class, 'linkService');
+        $reflection->setValue($exportService, $linkService);
+
+        $exportService->addFileFromIdentifierToZip($zipArchive, 't3://file?uid=123');
     }
 
     /**
