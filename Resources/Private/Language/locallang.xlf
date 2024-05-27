@@ -6,6 +6,9 @@
 			<trans-unit id="module.title" resname="module.title">
 				<source>Site Configuration Im-/Export</source>
 			</trans-unit>
+			<trans-unit id="module.backButton" resname="module.backButton">
+				<source>Back to overview</source>
+			</trans-unit>
 			<trans-unit id="card.export.title" resname="card.export.title">
 				<source>Export</source>
 			</trans-unit>

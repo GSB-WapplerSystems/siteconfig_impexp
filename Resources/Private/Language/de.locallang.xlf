@@ -7,6 +7,10 @@
 				<source>Site Configuration Im-/Export</source>
 				<target>Site-Konfiguration Im- &amp; Export</target>
 			</trans-unit>
+			<trans-unit id="module.backButton" resname="module.backButton">
+				<source>Back to overview</source>
+				<target>Zurück zur Übersicht</target>
+			</trans-unit>
 			<trans-unit id="card.export.title" resname="card.export.title">
 				<source>Export</source>
 				<target>Export</target>

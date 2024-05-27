@@ -23,11 +23,14 @@ namespace ITZBund\SiteconfigImpexp\Controller;
 use ITZBund\SiteconfigImpexp\Service\SiteConfigurationExportService;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use TYPO3\CMS\Backend\Routing\UriBuilder;
 use TYPO3\CMS\Backend\Template\ModuleTemplate;
 use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
 use TYPO3\CMS\Core\Http\PropagateResponseException;
 use TYPO3\CMS\Core\Http\ResponseFactory;
 use TYPO3\CMS\Core\Http\StreamFactory;
+use TYPO3\CMS\Core\Imaging\Icon;
+use TYPO3\CMS\Core\Imaging\IconFactory;
 use TYPO3\CMS\Core\Localization\LanguageService;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
@@ -38,6 +41,8 @@ class ModuleController
         private readonly ResponseFactory $responseFactory,
         private readonly StreamFactory $streamFactory,
         private readonly SiteConfigurationExportService $exportService,
+        private readonly IconFactory $iconFactory,
+        private readonly UriBuilder $uriBuilder,
     ) {}
 
     /**
@@ -53,6 +58,10 @@ class ModuleController
         );
 
         $action = $request->getQueryParams()['action'] ?? 'overview';
+
+        if (in_array($action, ['import', 'export'])) {
+            $this->setDocHeader($moduleTemplate);
+        }
 
         return match ($action) {
             'import' => $this->startImportAction($moduleTemplate),
@@ -101,5 +110,22 @@ class ModuleController
     public function getLanguageService(): LanguageService
     {
         return $GLOBALS['LANG'];
+    }
+
+    public function setDocHeader(ModuleTemplate $moduleTemplate): void
+    {
+        $buttonBar = $moduleTemplate->getDocHeaderComponent()->getButtonBar();
+        $backButton = $buttonBar->makeLinkButton()
+            ->setTitle($this->getLanguageService()->sL(
+                'LLL:EXT:siteconfig_impexp/Resources/Private/Language/locallang.xlf:module.backButton'
+            ))
+            ->setIcon($this->iconFactory->getIcon('actions-close', Icon::SIZE_SMALL))
+            ->setShowLabelText(true)
+            ->setHref(
+                $this->uriBuilder->buildUriFromRoute('site_impexp')
+            );
+        $buttonBar->addButton(
+            $backButton,
+        );
     }
 }
