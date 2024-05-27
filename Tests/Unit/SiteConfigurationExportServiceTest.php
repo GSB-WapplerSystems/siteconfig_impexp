@@ -11,6 +11,8 @@ use ZipArchive;
 
 class SiteConfigurationExportServiceTest extends UnitTestCase
 {
+    protected bool $resetSingletonInstances = true;
+
     #[Test]
     public function processFileRelationsFetchesCorrectIdentifiers(): void
     {
