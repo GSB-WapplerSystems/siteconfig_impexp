@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace ITZBund\SiteconfigImpexp\Tests\Unit;
 
+use Codeception\Test\Unit;
 use ITZBund\SiteconfigImpexp\Service\SiteConfigurationExportService;
 use PHPUnit\Framework\Attributes\Test;
-use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 use ZipArchive;
 
-class SiteConfigurationExportServiceTest extends UnitTestCase
+class SiteConfigurationExportServiceTest extends Unit
 {
     protected bool $resetSingletonInstances = true;
 
