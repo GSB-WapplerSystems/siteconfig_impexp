@@ -1,4 +1,6 @@
 .composer
 composer.lock
 .DS_Store
+coverage.cobertura.xml
 /auth.json
+/Tests/.phpunit.cache
