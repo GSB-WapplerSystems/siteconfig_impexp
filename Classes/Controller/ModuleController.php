@@ -122,7 +122,7 @@ class ModuleController
             ->setIcon($this->iconFactory->getIcon('actions-close', Icon::SIZE_SMALL))
             ->setShowLabelText(true)
             ->setHref(
-                $this->uriBuilder->buildUriFromRoute('site_impexp')
+                $this->uriBuilder->buildUriFromRoute('site_impexp')->__toString()
             );
         $buttonBar->addButton(
             $backButton,
