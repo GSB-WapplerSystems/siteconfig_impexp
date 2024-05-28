@@ -42,7 +42,7 @@ class SiteConfigurationExportServiceTest extends UnitTestCase
         $reflection = new \ReflectionProperty(SiteConfigurationExportService::class, 'sitesPath');
         $sitesPath = $reflection->getValue($subject);
 
-        $this->assertEquals('/var/www/html/config/system/sites/', $sitesPath);
+        self::assertEquals('/var/www/html/config/system/sites/', $sitesPath);
     }
 
     #[Test]
@@ -55,7 +55,7 @@ class SiteConfigurationExportServiceTest extends UnitTestCase
 
         $zipArchive = new ZipArchive();
 
-        $stringToTest = file_get_contents(dirname(__FILE__) . '/../Fixtures/config.yaml') ?: '';
+        $stringToTest = file_get_contents(__DIR__ . '/../Fixtures/config.yaml') ?: '';
         $exportService->expects(self::exactly(3))->method('addFileFromIdentifierToZip');
 
         $exportService->processFileRelations($zipArchive, $stringToTest);
@@ -194,12 +194,11 @@ class SiteConfigurationExportServiceTest extends UnitTestCase
         $file->method('getContents')->willReturn('dummy file content');
         $file->method('getCombinedIdentifier')->willReturn('1:/path/to/file/dummy.txt');
 
-
         $linkService->expects(self::once())
             ->method('resolve')
             ->with('t3://file?uid=123')
             ->willReturn([
-                'file' => $file
+                'file' => $file,
             ]);
 
         $zipArchive = $this->getMockBuilder(ZipArchive::class)
@@ -230,7 +229,7 @@ class SiteConfigurationExportServiceTest extends UnitTestCase
     {
         $tempFolder = sys_get_temp_dir();
 
-        if (null === $ending) {
+        if ($ending === null) {
             $tempFolder = tempnam($tempFolder, '');
             if (file_exists($tempFolder)) {
                 unlink($tempFolder);
@@ -245,7 +244,7 @@ class SiteConfigurationExportServiceTest extends UnitTestCase
         rename($tempFile, $tempFile . $ext);
         chmod($tempFile . $ext, 0777);
 
-        if ('' !== $contents) {
+        if ($contents !== '') {
             $handle = fopen($tempFile . $ext, 'w+');
             fwrite($handle, $contents);
             fclose($handle);

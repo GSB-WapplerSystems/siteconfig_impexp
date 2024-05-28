@@ -59,7 +59,7 @@ class ModuleController
 
         $action = $request->getQueryParams()['action'] ?? 'overview';
 
-        if (in_array($action, ['import', 'export'])) {
+        if (in_array($action, ['import', 'export'], true)) {
             $this->setDocHeader($moduleTemplate);
         }
 
