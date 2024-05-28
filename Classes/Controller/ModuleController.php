@@ -32,6 +32,9 @@ use TYPO3\CMS\Core\Http\StreamFactory;
 use TYPO3\CMS\Core\Imaging\Icon;
 use TYPO3\CMS\Core\Imaging\IconFactory;
 use TYPO3\CMS\Core\Localization\LanguageService;
+use TYPO3\CMS\Core\Page\JavaScriptModuleInstruction;
+use TYPO3\CMS\Core\Page\PageRenderer;
+use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 class ModuleController
@@ -43,6 +46,7 @@ class ModuleController
         private readonly SiteConfigurationExportService $exportService,
         private readonly IconFactory $iconFactory,
         private readonly UriBuilder $uriBuilder,
+        private readonly PageRenderer $pageRenderer,
     ) {}
 
     /**
@@ -83,6 +87,10 @@ class ModuleController
 
     public function startExportAction(ModuleTemplate $view): ResponseInterface
     {
+        $this->pageRenderer->getJavaScriptRenderer()->addJavaScriptModuleInstruction(
+            JavaScriptModuleInstruction::create('@itzbund/siteconfig-impexp/DownloadHandler.js'),
+        );
+
         return $view->renderResponse('StartExport');
     }
 
@@ -104,7 +112,7 @@ class ModuleController
 
         GeneralUtility::unlink_tempfile($filePath);
 
-        throw new PropagateResponseException($response, 200);
+        return $response;
     }
 
     public function getLanguageService(): LanguageService
