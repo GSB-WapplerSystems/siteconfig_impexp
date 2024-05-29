@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2024 Bundesrepublik Deutschland, vertreten durch das BMI/ITZBund
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
 <!-- PROJECT SHIELDS -->
 [![TYPO3 12](https://img.shields.io/badge/TYPO3-12-orange.svg)](https://get.typo3.org/version/12)
 

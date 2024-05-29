@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2024 Bundesrepublik Deutschland, vertreten durch das BMI/ITZBund
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 import DocumentService from '@typo3/core/document-service.js';
 import RegularEvent from '@typo3/core/event/regular-event.js'
 import AjaxRequest from '@typo3/core/ajax/ajax-request.js';
