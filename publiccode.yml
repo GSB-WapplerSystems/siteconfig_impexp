@@ -3,10 +3,10 @@
 # More info at https://github.com/italia/publiccode.yml
 
 publiccodeYmlVersion: '0.2'
-name: siteconfig_impexp
+name: Government Site Builder 11 - Extension:siteconfig_impexp
 applicationSuite: Government Site Builder 11
 url: 'https://gitlab.opencode.de/bmi/government-site-builder-11/extensions/siteconfig_impexp'
-releaseDate: '2024-05-22'
+releaseDate: '2024-05-29'
 developmentStatus: development
 softwareType: addon
 platforms:
@@ -43,16 +43,20 @@ description:
       die mit dem vierteljährlichen Release oder einem Sicherheitsupdate
       veröffentlicht wurde.**
 
+      **Um die aktuelle freigegebene Releaseversion des GSB11 zu erhalten, die
+      künftig quartalsweise Abnahmetests unterzogen wird, wenden Sie sich bitte an
+      gsb11-entwicklung@itzbund.de.**
 
-      ## Erweiterung: siteconfig\_impexp
+
+      ## Government Site Builder 11 - Erweiterung: siteconfig\_impexp
 
       Die Extension siteconfig\_impexp stellt ein Backend Modul zum Importieren und Exportieren
-      der Site Configuration bereit.
+      der Site-Konfiguration bereit.
 
     features:
-      - Import SiteConfiguration
-      - Export SiteConfiguration
-    documentation: 'https://gitlab.opencode.de/bmi/government-site-builder-11/documentation'
+      - Exportieren der Site-Konfiguration
+      - Importieren der Site-Konfiguration
+    documentation: 'https://gitlab.opencode.de/bmi/government-site-builder-11/extensions/siteconfig_impexp'
   en:
     genericName: content-management-system
     shortDescription: GSB 11 - siteconfig_impexp
@@ -64,16 +68,20 @@ description:
       an acceptance test. Please use the version that was published with the
       quarterly release or a security update.**
 
+      **To obtain the current approved release version of the GSB11, which will be
+      subject to quarterly acceptance tests in the future, please contact
+      gsb11-entwicklung@itzbund.de.**
 
-      ## Extension: siteconfig\_impexp
+
+      ## Government Site Builder 11 - Extension: siteconfig\_impexp
 
       The extension siteconfig\_impexp provides a backend module to import and export
       your site configuration.
 
     features:
-      - Import SiteConfiguration
-      - Export SiteConfiguration
-    documentation: 'https://gitlab.opencode.de/bmi/government-site-builder-11/documentation'
+      - Export Site-Configuration
+      - Import Site-Configuration
+    documentation: 'https://gitlab.opencode.de/bmi/government-site-builder-11/extensions/siteconfig_impexp'
 dependsOn:
   open:
     - name: TYPO3
