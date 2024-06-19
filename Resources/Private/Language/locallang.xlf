@@ -21,6 +21,18 @@
 			<trans-unit id="card.export.button" resname="card.export.button">
 				<source>Export Site Configuration</source>
 			</trans-unit>
+			<trans-unit id="card.import.title" resname="card.import.title">
+				<source>Import</source>
+			</trans-unit>
+			<trans-unit id="card.import.subtitle" resname="card.import.subtitle">
+				<source>Site Configuration Import</source>
+			</trans-unit>
+			<trans-unit id="card.import.description" resname="card.import.description">
+				<source>Imports the current site configuration with all related files and settings.</source>
+			</trans-unit>
+			<trans-unit id="card.import.button" resname="card.import.button">
+				<source>Import Site Configuration</source>
+			</trans-unit>
 
 			<trans-unit id="module.export.title" resname="module.export.title">
 				<source>Export Site Configuration</source>
@@ -30,6 +42,31 @@
 			</trans-unit>
 			<trans-unit id="module.export.button" resname="module.export.button">
 				<source>Export and download</source>
+			</trans-unit>
+
+			<trans-unit id="module.import.title" resname="module.import.title">
+				<source>Import Site Configuration</source>
+			</trans-unit>
+			<trans-unit id="module.import.description" resname="module.import.description">
+				<source>Import site configuration from zip file. Upload an exported site configuration zip file to import the site configuration of an other site or a backup.</source>
+			</trans-unit>
+			<trans-unit id="module.import.modal.text" resname="module.import.modal.text">
+				<source>Are you sure? The imported site configuration will overwrite all existing settings if there is a site configuration with the same name!</source>
+			</trans-unit>
+			<trans-unit id="module.import.button" resname="module.import.button">
+				<source>Import file</source>
+			</trans-unit>
+			<trans-unit id="module.import.notification.failed.title" resname="module.import.notification.failed.title">
+				<source>Import failed</source>
+			</trans-unit>
+			<trans-unit id="module.import.notification.failed.message" resname="module.import.notification.failed.message">
+				<source>An error occured while trying to import the siteconfiguration.</source>
+			</trans-unit>
+			<trans-unit id="module.import.notification.success.title" resname="module.import.notification.success.title">
+				<source>Import succeed</source>
+			</trans-unit>
+			<trans-unit id="module.import.notification.success.message" resname="module.import.notification.success.message">
+				<source>Successfully imported site configuration.</source>
 			</trans-unit>
 		</body>
 	</file>

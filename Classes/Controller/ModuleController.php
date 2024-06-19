@@ -25,19 +25,25 @@ declare(strict_types=1);
 namespace ITZBund\SiteconfigImpexp\Controller;
 
 use ITZBund\SiteconfigImpexp\Service\SiteConfigurationExportService;
+use ITZBund\SiteconfigImpexp\Service\SiteConfigurationImportService;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Backend\Routing\UriBuilder;
 use TYPO3\CMS\Backend\Template\ModuleTemplate;
 use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
-use TYPO3\CMS\Core\Http\PropagateResponseException;
+use TYPO3\CMS\Core\Http\RedirectResponse;
 use TYPO3\CMS\Core\Http\ResponseFactory;
 use TYPO3\CMS\Core\Http\StreamFactory;
+use TYPO3\CMS\Core\Http\UploadedFile;
 use TYPO3\CMS\Core\Imaging\Icon;
 use TYPO3\CMS\Core\Imaging\IconFactory;
 use TYPO3\CMS\Core\Localization\LanguageService;
+use TYPO3\CMS\Core\Messaging\FlashMessage;
+use TYPO3\CMS\Core\Messaging\FlashMessageQueue;
+use TYPO3\CMS\Core\Messaging\FlashMessageService;
 use TYPO3\CMS\Core\Page\JavaScriptModuleInstruction;
 use TYPO3\CMS\Core\Page\PageRenderer;
+use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 class ModuleController
@@ -47,14 +53,13 @@ class ModuleController
         private readonly ResponseFactory $responseFactory,
         private readonly StreamFactory $streamFactory,
         private readonly SiteConfigurationExportService $exportService,
+        private readonly SiteConfigurationImportService $importService,
         private readonly IconFactory $iconFactory,
         private readonly UriBuilder $uriBuilder,
         private readonly PageRenderer $pageRenderer,
+        private readonly FlashMessageService $flashMessageService,
     ) {}
 
-    /**
-     * @throws PropagateResponseException
-     */
     public function handleRequest(ServerRequestInterface $request): ResponseInterface
     {
         $moduleTemplate = $this->templateFactory->create($request);
@@ -74,6 +79,7 @@ class ModuleController
             'import' => $this->startImportAction($moduleTemplate),
             'export' => $this->startExportAction($moduleTemplate),
             'createExport' => $this->createExportAction(),
+            'processImport' => $this->processImportAction($request),
             default => $this->chooseAction($moduleTemplate),
         };
     }
@@ -88,6 +94,30 @@ class ModuleController
         return $view->renderResponse('StartImport');
     }
 
+    public function processImportAction(ServerRequestInterface $request): ResponseInterface
+    {
+        $files = $request->getUploadedFiles();
+
+        if ($request->getMethod() !== 'POST' || count($files) !== 1) {
+            return new RedirectResponse($this->uriBuilder->buildUriFromRoute('site_impexp', ['action' => 'import']));
+        }
+
+        /** @var UploadedFile $uploadedFile */
+        $uploadedFile = $files['_upload_file'];
+
+        $success = $this->importService->handleUploadedFile($uploadedFile);
+
+        if ($success) {
+            $this->createNotification('success');
+        } else {
+            $this->createNotification('failed');
+        }
+
+        return new RedirectResponse(
+            $this->uriBuilder->buildUriFromRoute('site_impexp')
+        );
+    }
+
     public function startExportAction(ModuleTemplate $view): ResponseInterface
     {
         $this->pageRenderer->getJavaScriptRenderer()->addJavaScriptModuleInstruction(
@@ -97,9 +127,6 @@ class ModuleController
         return $view->renderResponse('StartExport');
     }
 
-    /**
-     * @throws PropagateResponseException
-     */
     public function createExportAction(): ResponseInterface
     {
         $fileName = 'site_configuration_export_' . date('YmdHi', $GLOBALS['EXEC_TIME']) . '.zip';
@@ -118,11 +145,6 @@ class ModuleController
         return $response;
     }
 
-    public function getLanguageService(): LanguageService
-    {
-        return $GLOBALS['LANG'];
-    }
-
     public function setDocHeader(ModuleTemplate $moduleTemplate): void
     {
         $buttonBar = $moduleTemplate->getDocHeaderComponent()->getButtonBar();
@@ -135,8 +157,31 @@ class ModuleController
             ->setHref(
                 $this->uriBuilder->buildUriFromRoute('site_impexp')->__toString()
             );
-        $buttonBar->addButton(
-            $backButton,
+        $buttonBar->addButton($backButton);
+    }
+
+    public function createNotification(string $msgType): void
+    {
+        $localLang = 'LLL:EXT:siteconfig_impexp/Resources/Private/Language/locallang.xlf';
+
+        $message = GeneralUtility::makeInstance(
+            FlashMessage::class,
+            $this->getLanguageService()->sL(
+                $localLang . ':module.import.notification.' . $msgType . '.message'
+            ),
+            $this->getLanguageService()->sL(
+                $localLang . ':module.import.notification.' . $msgType . '.title'
+            ),
+            $msgType === 'success' ? ContextualFeedbackSeverity::OK : ContextualFeedbackSeverity::ERROR,
+            true
         );
+
+        $queue = $this->flashMessageService->getMessageQueueByIdentifier(FlashMessageQueue::NOTIFICATION_QUEUE);
+        $queue->addMessage($message);
+    }
+
+    public function getLanguageService(): LanguageService
+    {
+        return $GLOBALS['LANG'];
     }
 }

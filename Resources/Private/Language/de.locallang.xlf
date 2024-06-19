@@ -27,6 +27,22 @@
 				<source>Export Site Configuration</source>
 				<target>Site-Konfiguration exportieren</target>
 			</trans-unit>
+			<trans-unit id="card.import.title" resname="card.import.title">
+				<source>Import</source>
+				<target>Import</target>
+			</trans-unit>
+			<trans-unit id="card.import.subtitle" resname="card.import.subtitle">
+				<source>Site Configuration Import</source>
+				<target>Import der Site-Konfiguration</target>
+			</trans-unit>
+			<trans-unit id="card.import.description" resname="card.import.description">
+				<source>Imports the current site configuration with all related files and settings.</source>
+				<target>Importiert die Site-Konfiguration mitsamt referenzierter Dateien und Einstellungen.</target>
+			</trans-unit>
+			<trans-unit id="card.import.button" resname="card.import.button">
+				<source>Import Site Configuration</source>
+				<target>Site-Konfiguration importieren</target>
+			</trans-unit>
 
 			<trans-unit id="module.export.title" resname="module.export.title">
 				<source>Export Site Configuration</source>
@@ -39,6 +55,39 @@
 			<trans-unit id="module.export.button" resname="module.export.button">
 				<source>Export and download</source>
 				<target>Exportieren &amp; herunterladen</target>
+			</trans-unit>
+
+			<trans-unit id="module.import.title" resname="module.import.title">
+				<source>Import Site Configuration</source>
+				<target>Site-Konfiguration importieren</target>
+			</trans-unit>
+			<trans-unit id="module.import.description" resname="module.import.description">
+				<source>Import site configuration from zip file. Upload an exported site configuration zip file to import the site configuration of an other site or a backup.</source>
+				<target>Site-Konfiguration ZIP Datei importieren. Importiert eine zuvor exportierte Site-Konfiguration einer anderen Seite oder eines Backups. Achtung: gleich benannte Site-Konfigurationen im System werden beim Import überschrieben.</target>
+			</trans-unit>
+			<trans-unit id="module.import.modal.text" resname="module.import.modal.text">
+				<source>Are you sure? The imported site configuration will overwrite all existing settings if there is a site configuration with the same name!</source>
+				<target>Sind Sie sicher? Einstellungen aus Site-Konfigurationen mit gleichem Namen werden durch den Import komplett überschrieben.</target>
+			</trans-unit>
+			<trans-unit id="module.import.button" resname="module.import.button">
+				<source>Import file</source>
+				<target>Datei importieren</target>
+			</trans-unit>
+			<trans-unit id="module.import.notification.failed.title" resname="module.import.notification.failed.title">
+				<source>Import failed</source>
+				<target>Import fehlgeschlagen</target>
+			</trans-unit>
+			<trans-unit id="module.import.notification.failed.message" resname="module.import.notification.failed.message">
+				<source>An error occured while trying to import the siteconfiguration.</source>
+				<target>Beim Importieren der Site-Konfiguration ist ein Fehler aufgetreten.</target>
+			</trans-unit>
+			<trans-unit id="module.import.notification.success.title" resname="module.import.notification.success.title">
+				<source>Import succeed</source>
+				<target>Import erfolgreich</target>
+			</trans-unit>
+			<trans-unit id="module.import.notification.success.message" resname="module.import.notification.success.message">
+				<source>Successfully imported site configuration.</source>
+				<target>Die Site-Konfiguration wurde erfolgreich importiert.</target>
 			</trans-unit>
 		</body>
 	</file>

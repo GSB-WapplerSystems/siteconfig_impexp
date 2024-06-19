@@ -28,6 +28,7 @@ use ITZBund\SiteconfigImpexp\Service\SiteConfigurationExportService;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\CMS\Core\Core\ApplicationContext;
 use TYPO3\CMS\Core\Core\Environment;
+use TYPO3\CMS\Core\LinkHandling\Exception\UnknownLinkHandlerException;
 use TYPO3\CMS\Core\LinkHandling\LinkService;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
@@ -238,6 +239,23 @@ class SiteConfigurationExportServiceTest extends UnitTestCase
         $reflection->setValue($exportService, $linkService);
 
         $exportService->addFileFromIdentifierToZip($zipArchive, 't3://file?uid=123');
+    }
+
+    #[Test]
+    public function addFileFromIdentifierToZipReturnsUnresolvedStringWhenLinkServiceThrowsException(): void
+    {
+        $linkService = $this->getMockBuilder(LinkService::class)
+            ->getMock();
+        $linkService->method('resolve')->willThrowException(new UnknownLinkHandlerException());
+
+        $zipArchive = $this->getMockBuilder(ZipArchive::class)
+            ->getMock();
+
+        $exportService = new SiteConfigurationExportService($linkService);
+
+        $result = $exportService->addFileFromIdentifierToZip($zipArchive, 'unprocessed_string');
+
+        $this->assertEquals('unprocessed_string', $result);
     }
 
     /**
