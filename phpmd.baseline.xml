@@ -1,8 +1,9 @@
 <?xml version="1.0"?>
 <phpmd-baseline>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="Classes/Controller/ModuleController.php"/>
-  <violation rule="PHPMD\Rule\Controversial\Superglobals" file="Classes/Controller/ModuleController.php" method="createExportAction"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="Classes/Controller/ModuleController.php"/>
+  <violation rule="PHPMD\Rule\Controversial\Superglobals" file="Classes/Controller/ModuleController.php" method="createExportAction"/>
   <violation rule="PHPMD\Rule\Controversial\Superglobals" file="Classes/Controller/ModuleController.php" method="getLanguageService"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="Classes/Service/SiteConfigurationExportService.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\MissingImport" file="Classes/Service/SiteConfigurationExportService.php"/>
 </phpmd-baseline>

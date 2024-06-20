@@ -29,7 +29,6 @@ use TYPO3\CMS\Core\LinkHandling\Exception\UnknownLinkHandlerException;
 use TYPO3\CMS\Core\LinkHandling\LinkService;
 use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
-use ZipArchive;
 
 class SiteConfigurationExportService
 {
@@ -47,8 +46,8 @@ class SiteConfigurationExportService
 
         $temporaryPath = GeneralUtility::tempnam('siteconfig_export_');
 
-        $zip = new ZipArchive();
-        $zip->open($temporaryPath, ZipArchive::CREATE | ZipArchive::OVERWRITE);
+        $zip = new \ZipArchive();
+        $zip->open($temporaryPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
 
         $this->addFilesToArchive($zip, $files);
 
@@ -77,14 +76,14 @@ class SiteConfigurationExportService
     /**
      * @param array<int,string> $files
      */
-    public function addFilesToArchive(ZipArchive $zip, array $files): void
+    public function addFilesToArchive(\ZipArchive $zip, array $files): void
     {
         foreach ($files as $file) {
             $this->addFileToArchive($zip, $file);
         }
     }
 
-    public function addFileToArchive(ZipArchive $zip, string $file): void
+    public function addFileToArchive(\ZipArchive $zip, string $file): void
     {
         $fullPath = $this->sitesPath . $file;
 
@@ -107,7 +106,7 @@ class SiteConfigurationExportService
         return is_readable($fileName) ? (string)file_get_contents($fileName) : '';
     }
 
-    public function processFileRelations(ZipArchive $zip, string $content): string
+    public function processFileRelations(\ZipArchive $zip, string $content): string
     {
         return preg_replace_callback(
             '/t3\:\/\/file\?uid=[0-9]+/',
@@ -121,7 +120,7 @@ class SiteConfigurationExportService
     /**
      * @return string The soft-link file identifier without the sys_file uid
      */
-    public function addFileFromIdentifierToZip(ZipArchive $zip, string $item): string
+    public function addFileFromIdentifierToZip(\ZipArchive $zip, string $item): string
     {
         try {
             $linkResource = $this->linkService->resolve($item);
