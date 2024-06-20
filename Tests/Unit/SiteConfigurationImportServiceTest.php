@@ -27,14 +27,14 @@ namespace ITZBund\SiteconfigImpexp\Tests\Unit;
 use ITZBund\SiteconfigImpexp\Service\SiteConfigurationImportService;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\CMS\Core\Exception\Archive\ExtractException;
+use TYPO3\CMS\Core\Http\UploadedFile;
 use TYPO3\CMS\Core\Resource\Exception\InsufficientFolderAccessPermissionsException;
+use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Resource\Folder;
-use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
+use TYPO3\CMS\Core\Resource\ResourceStorage;
 use TYPO3\CMS\Core\Resource\StorageRepository;
 use TYPO3\CMS\Core\Service\Archive\ZipService;
-use TYPO3\CMS\Core\Resource\ResourceStorage;
-use TYPO3\CMS\Core\Resource\File;
-use TYPO3\CMS\Core\Http\UploadedFile;
+use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
 class SiteConfigurationImportServiceTest extends UnitTestCase
 {
@@ -63,8 +63,8 @@ class SiteConfigurationImportServiceTest extends UnitTestCase
         $uploadedFileMock = $this->createMock(UploadedFile::class);
         $uploadedFileMock->method('getTemporaryFileName')->willReturn('/path/to/temp/file.zip');
 
-        $this->zipServiceMock->expects($this->once())->method('verify')->with('/path/to/temp/file.zip');
-        $this->zipServiceMock->expects($this->once())->method('extract')->willReturn(true);
+        $this->zipServiceMock->expects(self::once())->method('verify')->with('/path/to/temp/file.zip');
+        $this->zipServiceMock->expects(self::once())->method('extract')->willReturn(true);
 
         $tempFolder = '/tmp/tempFolder';
         $this->service = $this->getMockBuilder(SiteConfigurationImportService::class)
@@ -74,9 +74,9 @@ class SiteConfigurationImportServiceTest extends UnitTestCase
 
         $this->service->method('createTempFolder')->willReturn($tempFolder);
         $this->service->method('getSiteIdentifiersFromArchive')->willReturn(['site1']);
-        $this->service->expects($this->once())->method('handleFileIdentifier')->with('site1', $tempFolder);
+        $this->service->expects(self::once())->method('handleFileIdentifier')->with('site1', $tempFolder);
 
-        $this->assertTrue($this->service->handleUploadedFile($uploadedFileMock));
+        self::assertTrue($this->service->handleUploadedFile($uploadedFileMock));
     }
 
     #[Test]
@@ -85,10 +85,10 @@ class SiteConfigurationImportServiceTest extends UnitTestCase
         $uploadedFileMock = $this->createMock(UploadedFile::class);
         $uploadedFileMock->method('getTemporaryFileName')->willReturn('/path/to/temp/file.zip');
 
-        $this->zipServiceMock->expects($this->once())->method('verify')->with('/path/to/temp/file.zip');
-        $this->zipServiceMock->expects($this->once())->method('extract')->willReturn(false);
+        $this->zipServiceMock->expects(self::once())->method('verify')->with('/path/to/temp/file.zip');
+        $this->zipServiceMock->expects(self::once())->method('extract')->willReturn(false);
 
-        $this->assertFalse($this->service->handleUploadedFile($uploadedFileMock));
+        self::assertFalse($this->service->handleUploadedFile($uploadedFileMock));
     }
 
     #[Test]
@@ -96,9 +96,9 @@ class SiteConfigurationImportServiceTest extends UnitTestCase
     {
         $uploadedFileMock = $this->createMock(UploadedFile::class);
         $uploadedFileMock->method('getTemporaryFileName')->willReturn('/path/to/temp/file.zip');
-        $this->zipServiceMock->expects($this->once())->method('verify')->willThrowException(new ExtractException());
+        $this->zipServiceMock->expects(self::once())->method('verify')->willThrowException(new ExtractException());
 
-        $this->assertFalse($this->service->handleUploadedFile($uploadedFileMock));
+        self::assertFalse($this->service->handleUploadedFile($uploadedFileMock));
     }
 
     #[Test]
@@ -129,7 +129,7 @@ class SiteConfigurationImportServiceTest extends UnitTestCase
         ident3: 't3://file?uid=123'
         TEXT;
 
-        $this->assertEquals($expectedResult, $result);
+        self::assertEquals($expectedResult, $result);
     }
 
     #[Test]
@@ -145,7 +145,7 @@ class SiteConfigurationImportServiceTest extends UnitTestCase
 
         $result = $this->service->processFileRelations('t3://file?identifier=1:/path/file.ext', '/tmp/folder');
 
-        $this->assertEquals('', $result);
+        self::assertEquals('', $result);
     }
 
     public function testGenerateFalFile()
@@ -154,19 +154,19 @@ class SiteConfigurationImportServiceTest extends UnitTestCase
         mkdir($tempFolder . '/_storage/1/path/to', 0777, true);
         file_put_contents($tempFolder . '/_storage/1/path/to/file.txt', 'test content');
 
-        $this->storageRepositoryMock->expects($this->once())->method('findByUid')->willReturn($this->storageMock);
-        $this->storageMock->expects($this->once())->method('getFolder')->willReturn(null);
-        $this->storageMock->expects($this->once())->method('createFolder')->willReturn($this->createMock(Folder::class));
-        $this->storageMock->expects($this->once())->method('addFile')->willReturn($this->createMock(File::class));
+        $this->storageRepositoryMock->expects(self::once())->method('findByUid')->willReturn($this->storageMock);
+        $this->storageMock->expects(self::once())->method('getFolder')->willReturn(null);
+        $this->storageMock->expects(self::once())->method('createFolder')->willReturn($this->createMock(Folder::class));
+        $this->storageMock->expects(self::once())->method('addFile')->willReturn($this->createMock(File::class));
 
         $result = $this->service->generateFalFile(1, '/path/to/file.txt', $tempFolder . '/');
-        $this->assertStringContainsString('t3://file?uid=', $result);
+        self::assertStringContainsString('t3://file?uid=', $result);
     }
 
     #[Test]
     public function generateFalFileThrowsExceptionWhenFileDoesntExist(): void
     {
-        $this->storageRepositoryMock->expects($this->once())->method('findByUid')->willReturn($this->storageMock);
+        $this->storageRepositoryMock->expects(self::once())->method('findByUid')->willReturn($this->storageMock);
 
         $this->expectException(\RuntimeException::class);
 
@@ -176,8 +176,8 @@ class SiteConfigurationImportServiceTest extends UnitTestCase
     #[Test]
     public function generateFalFileThrowsExceptionWhenDefaultStorageIsNotFetchable(): void
     {
-        $this->storageRepositoryMock->expects($this->once())->method('findByUid')->willReturn(null);
-        $this->storageRepositoryMock->expects($this->once())->method('getDefaultStorage')->willReturn(null);
+        $this->storageRepositoryMock->expects(self::once())->method('findByUid')->willReturn(null);
+        $this->storageRepositoryMock->expects(self::once())->method('getDefaultStorage')->willReturn(null);
 
         $this->expectException(\RuntimeException::class);
         $this->service->generateFalFile(1, '/some/random/nonexistent/file.ext', '/another/random/path/');

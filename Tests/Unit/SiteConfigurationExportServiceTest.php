@@ -255,7 +255,7 @@ class SiteConfigurationExportServiceTest extends UnitTestCase
 
         $result = $exportService->addFileFromIdentifierToZip($zipArchive, 'unprocessed_string');
 
-        $this->assertEquals('unprocessed_string', $result);
+        self::assertEquals('unprocessed_string', $result);
     }
 
     /**

@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace ITZBund\SiteconfigImpexp\Service;
 
+use RuntimeException;
 use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\Exception\Archive\ExtractException;
 use TYPO3\CMS\Core\Http\UploadedFile;
@@ -51,7 +52,6 @@ class SiteConfigurationImportService implements SingletonInterface
 
     public function handleUploadedFile(UploadedFile $uploadedFile): bool
     {
-        $success = false;
         $tempFolder = '';
 
         $temporaryFileName = $uploadedFile->getTemporaryFileName() ?? '';
@@ -61,6 +61,7 @@ class SiteConfigurationImportService implements SingletonInterface
             $tempFolder = $this->createTempFolder();
             $success = $this->zipService->extract($temporaryFileName, $tempFolder);
         } catch (ExtractException) {
+            $success = false;
         } finally {
             GeneralUtility::unlink_tempfile($temporaryFileName);
         }
@@ -113,7 +114,7 @@ class SiteConfigurationImportService implements SingletonInterface
         $yamlFile = file_get_contents($tempFolder . $siteIdentifier . '/config.yaml');
 
         if ($yamlFile === false) {
-            throw new \RuntimeException('Could not read file: ' . $tempFolder . $siteIdentifier . '/config.yaml');
+            throw new RuntimeException('Could not read file: ' . $tempFolder . $siteIdentifier . '/config.yaml');
         }
 
         $processedYamlString = $this->processFileRelations($yamlFile, $tempFolder);
@@ -172,13 +173,13 @@ class SiteConfigurationImportService implements SingletonInterface
         }
 
         if ($storage === null) {
-            throw new \RuntimeException('No valid file storage found.');
+            throw new RuntimeException('No valid file storage found.');
         }
 
         $tmpFilePath = $tmpSiteFolder . '_storage/' . $storageUid . $filePath;
 
         if (! file_exists($tmpFilePath)) {
-            throw new \RuntimeException(
+            throw new RuntimeException(
                 'Trying to import a non existent file in the extracted site configuration export. ' .
                 'Tried to access file at ' . $tmpFilePath
             );

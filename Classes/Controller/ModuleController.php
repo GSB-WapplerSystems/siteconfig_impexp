@@ -106,12 +106,7 @@ class ModuleController
         $uploadedFile = $files['_upload_file'];
 
         $success = $this->importService->handleUploadedFile($uploadedFile);
-
-        if ($success) {
-            $this->createNotification('success');
-        } else {
-            $this->createNotification('failed');
-        }
+        $this->createNotification($success ? 'success' : 'failed');
 
         return new RedirectResponse(
             $this->uriBuilder->buildUriFromRoute('site_impexp')
