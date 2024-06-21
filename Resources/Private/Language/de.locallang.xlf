@@ -81,11 +81,11 @@
 				<source>An error occured while trying to import the siteconfiguration.</source>
 				<target>Beim Importieren der Site-Konfiguration ist ein Fehler aufgetreten.</target>
 			</trans-unit>
-			<trans-unit id="module.import.notification.success.title" resname="module.import.notification.success.title">
+			<trans-unit id="module.import.notification.succeeded.title" resname="module.import.notification.succeeded.title">
 				<source>Import succeed</source>
 				<target>Import erfolgreich</target>
 			</trans-unit>
-			<trans-unit id="module.import.notification.success.message" resname="module.import.notification.success.message">
+			<trans-unit id="module.import.notification.succeeded.message" resname="module.import.notification.succeeded.message">
 				<source>Successfully imported site configuration.</source>
 				<target>Die Site-Konfiguration wurde erfolgreich importiert.</target>
 			</trans-unit>

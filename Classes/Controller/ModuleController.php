@@ -106,7 +106,7 @@ class ModuleController
         $uploadedFile = $files['_upload_file'];
 
         $success = $this->importService->handleUploadedFile($uploadedFile);
-        $this->createNotification($success ? 'success' : 'failed');
+        $this->createNotification($success ? 'succeeded' : 'failed');
 
         return new RedirectResponse(
             $this->uriBuilder->buildUriFromRoute('site_impexp')
@@ -167,7 +167,7 @@ class ModuleController
             $this->getLanguageService()->sL(
                 $localLang . ':module.import.notification.' . $msgType . '.title'
             ),
-            $msgType === 'success' ? ContextualFeedbackSeverity::OK : ContextualFeedbackSeverity::ERROR,
+            $msgType === 'succeeded' ? ContextualFeedbackSeverity::OK : ContextualFeedbackSeverity::ERROR,
             true
         );
 

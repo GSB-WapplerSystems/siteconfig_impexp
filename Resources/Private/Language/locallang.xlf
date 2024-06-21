@@ -62,10 +62,10 @@
 			<trans-unit id="module.import.notification.failed.message" resname="module.import.notification.failed.message">
 				<source>An error occured while trying to import the siteconfiguration.</source>
 			</trans-unit>
-			<trans-unit id="module.import.notification.success.title" resname="module.import.notification.success.title">
+			<trans-unit id="module.import.notification.succeeded.title" resname="module.import.notification.succeeded.title">
 				<source>Import succeed</source>
 			</trans-unit>
-			<trans-unit id="module.import.notification.success.message" resname="module.import.notification.success.message">
+			<trans-unit id="module.import.notification.succeeded.message" resname="module.import.notification.succeeded.message">
 				<source>Successfully imported site configuration.</source>
 			</trans-unit>
 		</body>
