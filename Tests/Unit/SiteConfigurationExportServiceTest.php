@@ -248,7 +248,7 @@ class SiteConfigurationExportServiceTest extends UnitTestCase
             ->getMock();
         $linkService->method('resolve')->willThrowException(new UnknownLinkHandlerException());
 
-        $zipArchive = $this->getMockBuilder(ZipArchive::class)
+        $zipArchive = $this->getMockBuilder(\ZipArchive::class)
             ->getMock();
 
         $exportService = new SiteConfigurationExportService($linkService);
