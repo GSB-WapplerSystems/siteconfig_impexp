@@ -65,7 +65,7 @@ class SiteConfigurationImportService implements SingletonInterface
             GeneralUtility::unlink_tempfile($temporaryFileName);
         }
 
-        if (! $success || empty($tempFolder)) {
+        if (! $success || $tempFolder === '') {
             return false;
         }
 
