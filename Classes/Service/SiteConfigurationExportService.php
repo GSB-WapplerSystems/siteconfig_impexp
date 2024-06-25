@@ -50,6 +50,7 @@ class SiteConfigurationExportService
         $zip->open($temporaryPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
 
         $this->addFilesToArchive($zip, $files);
+        $this->removeEmptyDirectoriesFromZip($zip);
 
         $zip->close();
 
@@ -136,5 +137,47 @@ class SiteConfigurationExportService
         $zip->addFromString($path, $file->getContents());
 
         return 't3://file?identifier=' . $file->getCombinedIdentifier();
+    }
+
+    public function removeEmptyDirectoriesFromZip(\ZipArchive $zip): void
+    {
+        $fileList = [];
+        $dirList = [];
+
+        // Get the list of files and directories
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $fileInfo = $zip->statIndex($i);
+            if (!isset($fileInfo['name'])) {
+                continue;
+            }
+            $filePath = $fileInfo['name'];
+
+            if (str_ends_with($filePath, '/')) {
+                // It's a directory
+                $dirList[] = $filePath;
+                continue;
+            }
+            // It's a file
+            $fileList[] = $filePath;
+        }
+
+        // Sort directories in reverse order (to delete from deepest to shallowest)
+        rsort($dirList);
+
+        foreach ($dirList as $dir) {
+            $isEmpty = true;
+            $dir = rtrim($dir, '/');
+
+            foreach ($fileList as $file) {
+                if (str_starts_with($file, $dir . '/')) {
+                    $isEmpty = false;
+                    break;
+                }
+            }
+
+            if ($isEmpty) {
+                $zip->deleteName($dir . '/');
+            }
+        }
     }
 }
