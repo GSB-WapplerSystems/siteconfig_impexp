@@ -28,6 +28,8 @@ use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\LinkHandling\Exception\UnknownLinkHandlerException;
 use TYPO3\CMS\Core\LinkHandling\LinkService;
 use TYPO3\CMS\Core\Resource\File;
+use TYPO3\CMS\Core\Site\Entity\Site;
+use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 class SiteConfigurationExportService
@@ -36,13 +38,21 @@ class SiteConfigurationExportService
 
     public function __construct(
         private readonly LinkService $linkService,
+        private readonly SiteFinder $siteFinder,
     ) {
         $this->sitesPath = Environment::getConfigPath() . '/sites/';
     }
 
-    public function createArchive(): string
+    /**
+     * @param array<int,string>|null $siteIdentifiers
+     */
+    public function createArchive(?array $siteIdentifiers = null): string
     {
         $files = $this->getFilesAndFoldersInSiteConfigsPath();
+
+        if ($siteIdentifiers !== null) {
+            $files = $this->filterExportListBySiteConfigIdentifier($siteIdentifiers, $files);
+        }
 
         $temporaryPath = GeneralUtility::tempnam('siteconfig_export_');
 
@@ -55,6 +65,25 @@ class SiteConfigurationExportService
         $zip->close();
 
         return $temporaryPath;
+    }
+
+    /**
+     * @param array<int,string> $siteIdentifiers
+     * @param array<int,string> $filePaths
+     * @return array<int,string>
+     */
+    public function filterExportListBySiteConfigIdentifier(array $siteIdentifiers, array $filePaths): array
+    {
+        $result = [];
+
+        foreach ($filePaths as $path) {
+            if (array_filter($siteIdentifiers, fn($prefix) => str_starts_with($path, $prefix)) === []) {
+                continue;
+            }
+            $result[] = $path;
+        }
+
+        return $result;
     }
 
     /**
@@ -71,7 +100,7 @@ class SiteConfigurationExportService
 
         // Make paths relative to extension root directory.
         $files = GeneralUtility::removePrefixPathFromList($files, $this->sitesPath);
-        return is_array($files) ? $files : [];
+        return is_array($files) ? array_values($files) : [];
     }
 
     /**
@@ -179,5 +208,13 @@ class SiteConfigurationExportService
                 $zip->deleteName($dir . '/');
             }
         }
+    }
+
+    /**
+     * @return array<string,Site>
+     */
+    public function getSites(): array
+    {
+        return $this->siteFinder->getAllSites(false);
     }
 }
