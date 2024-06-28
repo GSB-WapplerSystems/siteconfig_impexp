@@ -78,7 +78,7 @@ class ModuleController
         return match ($action) {
             'import' => $this->startImportAction($moduleTemplate),
             'export' => $this->startExportAction($moduleTemplate),
-            'createExport' => $this->createExportAction(),
+            'createExport' => $this->createExportAction($request),
             'processImport' => $this->processImportAction($request),
             default => $this->chooseAction($moduleTemplate),
         };
@@ -115,18 +115,25 @@ class ModuleController
 
     public function startExportAction(ModuleTemplate $view): ResponseInterface
     {
+        $sites = $this->exportService->getSites();
+
         $this->pageRenderer->getJavaScriptRenderer()->addJavaScriptModuleInstruction(
             JavaScriptModuleInstruction::create('@itzbund/siteconfig-impexp/DownloadHandler.js'),
         );
 
+        $view->assign('sites', $sites);
+
         return $view->renderResponse('StartExport');
     }
 
-    public function createExportAction(): ResponseInterface
+    public function createExportAction(ServerRequestInterface $request): ResponseInterface
     {
+        /** @var array<string,mixed> $body */
+        $body = $request->getParsedBody();
+
         $fileName = 'site_configuration_export_' . date('YmdHi', $GLOBALS['EXEC_TIME']) . '.zip';
 
-        $filePath = $this->exportService->createArchive();
+        $filePath = $this->exportService->createArchive($body['sites'] ?? null);
 
         $response = $this->responseFactory->createResponse()
             ->withHeader('Cache-Control', 'private') // Must not be cached by a shared cache, such as a proxy server

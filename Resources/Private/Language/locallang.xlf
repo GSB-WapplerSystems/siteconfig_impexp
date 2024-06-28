@@ -40,6 +40,9 @@
 			<trans-unit id="module.export.description" resname="module.export.description">
 				<source>Export site configuration to zip file. The site configuration will be put together in a zip file and your browser will start the download shortly.</source>
 			</trans-unit>
+			<trans-unit id="module.export.siteselector" resname="module.export.siteselector">
+				<source>Check the site configurations you want to export</source>
+			</trans-unit>
 			<trans-unit id="module.export.button" resname="module.export.button">
 				<source>Export and download</source>
 			</trans-unit>

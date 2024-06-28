@@ -1,4 +1,8 @@
-<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<html
+    xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+    xmlns:core="http://typo3.org/ns/TYPO3/CMS/Core/ViewHelpers/"
+    data-namespace-typo3-fluid="true"
+>
 
 <f:comment>
     <!--
@@ -17,9 +21,48 @@
         <p>
             <f:translate key="LLL:EXT:siteconfig_impexp/Resources/Private/Language/locallang.xlf:module.export.description" />
         </p>
+
+        <f:if condition="{sites -> f:count()} > 1">
+            <f:then>
+                <f:render section="Sites" arguments="{sites: sites}" />
+            </f:then>
+        </f:if>
+
         <a class="btn btn-primary" data-download-handle role="button" href="{f:be.uri(route:'site_impexp', parameters: '{action: \'createExport\'}')}">
             <f:translate key="LLL:EXT:siteconfig_impexp/Resources/Private/Language/locallang.xlf:module.export.button" />
         </a>
     </f:be.infobox>
 
+</f:section>
+
+
+<f:section name="Sites">
+    <div class="siteList mb-3 pt-3">
+        <h2 class="h4">
+            <f:translate key="LLL:EXT:siteconfig_impexp/Resources/Private/Language/locallang.xlf:module.export.siteselector" />
+        </h2>
+        <f:for each="{sites}" as="site">
+            <div class="form-check form-check-type-icon-toggle mb-1">
+                <input id="sites.{site.identifier}" class="form-check-input" type="checkbox" name="sites[]" value="{site.identifier}" />
+                <label for="sites.{site.identifier}" class="form-check-label">
+                    <span class="form-check-label-icon">
+                        <span class="form-check-label-icon-checked">
+                            <core:icon identifier="actions-check" alternativeMarkupIdentifier="inline" />
+                        </span>
+                        <span class="form-check-label-icon-unchecked">
+                            <core:icon identifier="empty-empty" alternativeMarkupIdentifier="inline" />
+                        </span>
+                    </span>
+                    <f:if condition="{site.configuration.websiteTitle}">
+                        <f:then>
+                            {site.configuration.websiteTitle} ({site.identifier})
+                        </f:then>
+                        <f:else>
+                            {site.identifier}
+                        </f:else>
+                    </f:if>
+                </label>
+            </div>
+        </f:for>
+    </div>
 </f:section>
