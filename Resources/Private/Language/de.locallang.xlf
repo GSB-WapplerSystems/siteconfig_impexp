@@ -49,8 +49,8 @@
 				<target>Exportiere Site-Konfiguration</target>
 			</trans-unit>
 			<trans-unit id="module.export.description" resname="module.export.description">
-				<source>Export site configuration to zip file. The site configuration will be put together in a zip file and your browser will start the download shortly.</source>
-				<target>Exportiere die Site-Konfiguration in eine ZIP Datei. Die Site-Konfiguration wird mitsamt referenzierter Dateien in eine ZIP Datei gepackt und heruntergeladen.</target>
+				<source>The site configuration will be put together in a zip file and your browser will start the download shortly.</source>
+				<target>Die Site-Konfiguration wird mitsamt referenzierter Dateien in eine ZIP Datei gepackt und heruntergeladen.</target>
 			</trans-unit>
 			<trans-unit id="module.export.siteselector" resname="module.export.siteselector">
 				<source>Check the site configurations you want to export</source>
