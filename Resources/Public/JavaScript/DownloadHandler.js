@@ -14,9 +14,26 @@ class DownloadHandler {
     DocumentService.ready().then(() => {
       new RegularEvent('click', (event) => {
         event.preventDefault();
+
+        const siteConfigCheckboxes = document.querySelectorAll('input[name="sites[]"]');
+        const selectedCheckboxes = document.querySelectorAll('input[name="sites[]"]:checked');
+
+        if (siteConfigCheckboxes.length > 0 && selectedCheckboxes.length === 0) {
+          Notification.error(top.TYPO3.lang['file_download.error'], '', 5);
+          return;
+        }
+
         const url = event.target.href;
 
-        (new AjaxRequest(url)).get()
+        const formData = new FormData();
+
+        if (selectedCheckboxes.length) {
+          selectedCheckboxes.forEach((element) => {
+            formData.append('sites[]', element.value);
+          })
+        }
+
+        (new AjaxRequest(url)).post(formData)
           .then((response) => {
             return new Promise((resolve) => {
               let fileName = response.response.headers.get('Content-Disposition');
@@ -26,7 +43,7 @@ class DownloadHandler {
                   if (data.success === false && data.status) {
                     Notification.warning(top.TYPO3.lang['file_download.' + data.status], top.TYPO3.lang['file_download.' + data.status + '.message'], 10);
                   } else {
-                    Notification.error(top.TYPO3.lang['file_download.error']);
+                    Notification.error(top.TYPO3.lang['file_download.error'], '', 10);
                   }
                   resolve();
                 });

@@ -11,10 +11,40 @@
 <f:layout name="Module" />
 
 <f:section name="Content">
-    <f:comment>
-    <!--
-    @TODO implement with #ITZBUNDPHP-2084
-    <h1>Import Site Configuration</h1>
-    -->
-    </f:comment>
+    <h1><f:translate key="LLL:EXT:siteconfig_impexp/Resources/Private/Language/locallang.xlf:module.import.title" /></h1>
+
+    <f:be.infobox state="-1" title="Import">
+        <form
+            name="impexp_processImport"
+            action="{f:be.uri(route: 'site_impexp', parameters: '{action: \'processImport\'}')}"
+            method="post"
+            enctype="multipart/form-data"
+        >
+            <p>
+                <f:translate key="LLL:EXT:siteconfig_impexp/Resources/Private/Language/locallang.xlf:module.import.description" />
+            </p>
+
+            <div class="form-group">
+                <label class="form-label" for="_upload_file">
+                    <f:translate key="LLL:EXT:impexp/Resources/Private/Language/locallang.xlf:importdata_browse" />
+                </label>
+                <input type="file" class="form-control" id="_upload_file" name="_upload_file" required aria-required="true" />
+            </div>
+
+            <button
+                type="submit"
+                class="btn btn-primary t3js-modal-trigger"
+                data-target-form="impexp_processImport"
+                title="{f:translate(key:'LLL:EXT:siteconfig_impexp/Resources/Private/Language/locallang.xlf:module.import.button')}"
+                data-severity="error"
+                data-title="{f:translate(key:'LLL:EXT:siteconfig_impexp/Resources/Private/Language/locallang.xlf:module.import.button')}"
+                data-bs-content="{f:translate(key:'LLL:EXT:siteconfig_impexp/Resources/Private/Language/locallang.xlf:module.import.modal.text')}"
+                data-button-close-text="{f:translate(key:'LLL:EXT:core/Resources/Private/Language/locallang_common.xlf:cancel')}"
+                data-button-ok-text="{f:translate(key:'LLL:EXT:siteconfig_impexp/Resources/Private/Language/locallang.xlf:module.import.button')}">
+                <f:translate key="LLL:EXT:siteconfig_impexp/Resources/Private/Language/locallang.xlf:module.import.button" />
+            </button>
+
+        </form>
+    </f:be.infobox>
+
 </f:section>

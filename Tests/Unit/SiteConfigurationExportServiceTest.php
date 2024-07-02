@@ -28,9 +28,10 @@ use ITZBund\SiteconfigImpexp\Service\SiteConfigurationExportService;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\CMS\Core\Core\ApplicationContext;
 use TYPO3\CMS\Core\Core\Environment;
+use TYPO3\CMS\Core\LinkHandling\Exception\UnknownLinkHandlerException;
 use TYPO3\CMS\Core\LinkHandling\LinkService;
+use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
-use ZipArchive;
 
 class SiteConfigurationExportServiceTest extends UnitTestCase
 {
@@ -57,7 +58,9 @@ class SiteConfigurationExportServiceTest extends UnitTestCase
             ->onlyMethods([])
             ->getMock();
 
-        $subject = new SiteConfigurationExportService($linkService);
+        $siteFinder = $this->getMockBuilder(SiteFinder::class)->disableOriginalConstructor()->getMock();
+
+        $subject = new SiteConfigurationExportService($linkService, $siteFinder);
 
         $reflection = new \ReflectionProperty(SiteConfigurationExportService::class, 'sitesPath');
         $sitesPath = $reflection->getValue($subject);
@@ -73,7 +76,7 @@ class SiteConfigurationExportServiceTest extends UnitTestCase
             ->disableOriginalConstructor()
             ->getMock();
 
-        $zipArchive = new ZipArchive();
+        $zipArchive = new \ZipArchive();
 
         $stringToTest = file_get_contents(__DIR__ . '/../Fixtures/config.yaml') ?: '';
         $exportService->expects(self::exactly(3))->method('addFileFromIdentifierToZip');
@@ -89,12 +92,42 @@ class SiteConfigurationExportServiceTest extends UnitTestCase
             ->disableOriginalConstructor()
             ->getMock();
 
-        $zipArchive = new ZipArchive();
+        $zipArchive = new \ZipArchive();
 
         $exportService->expects(self::exactly(2))->method('addFileToArchive')
             ->with($zipArchive, ('/path/to/first/file.zip' || '/path/to/second/file.zip'));
 
         $exportService->addFilesToArchive($zipArchive, ['/path/to/first/file.zip', '/path/to/second/file.zip']);
+    }
+
+    #[Test]
+    public function filterExportListStripsPathsNotListedInSiteConfigIdentifiers(): void
+    {
+        $linkService = $this->getMockBuilder(LinkService::class)->getMock();
+        $siteFinder = $this->getMockBuilder(SiteFinder::class)->disableOriginalConstructor()->getMock();
+
+        $subject = new SiteConfigurationExportService($linkService, $siteFinder);
+
+        $siteIdentifiers = ['ident-1', 'ident-3'];
+        $paths = [
+            'ident-1/',
+            'ident-1/path/to/config.yaml',
+            'ident-2/',
+            'ident-2/path/to/config.yaml',
+            'ident-3/',
+            'ident-3/path/to/config.yaml',
+        ];
+
+        $expectedResult = [
+            'ident-1/',
+            'ident-1/path/to/config.yaml',
+            'ident-3/',
+            'ident-3/path/to/config.yaml',
+        ];
+
+        $result = $subject->filterExportListBySiteConfigIdentifier($siteIdentifiers, $paths);
+
+        self::assertEquals($expectedResult, $result);
     }
 
     #[Test]
@@ -111,7 +144,7 @@ class SiteConfigurationExportServiceTest extends UnitTestCase
         $reflection = new \ReflectionProperty(SiteConfigurationExportService::class, 'sitesPath');
         $reflection->setValue($exportService, pathinfo($testFile, PATHINFO_DIRNAME) . '/');
 
-        $zipArchive = $this->getMockBuilder(ZipArchive::class)
+        $zipArchive = $this->getMockBuilder(\ZipArchive::class)
             ->onlyMethods(['addFromString'])
             ->getMock();
 
@@ -137,7 +170,7 @@ class SiteConfigurationExportServiceTest extends UnitTestCase
         $reflection = new \ReflectionProperty(SiteConfigurationExportService::class, 'sitesPath');
         $reflection->setValue($exportService, pathinfo($testFile, PATHINFO_DIRNAME) . '/');
 
-        $zipArchive = $this->getMockBuilder(ZipArchive::class)
+        $zipArchive = $this->getMockBuilder(\ZipArchive::class)
             ->onlyMethods(['addFromString'])
             ->getMock();
 
@@ -161,7 +194,7 @@ class SiteConfigurationExportServiceTest extends UnitTestCase
         $reflection = new \ReflectionProperty(SiteConfigurationExportService::class, 'sitesPath');
         $reflection->setValue($exportService, pathinfo($testFile, PATHINFO_DIRNAME) . '/');
 
-        $zipArchive = $this->getMockBuilder(ZipArchive::class)
+        $zipArchive = $this->getMockBuilder(\ZipArchive::class)
             ->onlyMethods(['addFromString'])
             ->getMock();
 
@@ -184,7 +217,7 @@ class SiteConfigurationExportServiceTest extends UnitTestCase
         $reflection = new \ReflectionProperty(SiteConfigurationExportService::class, 'sitesPath');
         $reflection->setValue($exportService, pathinfo($testFolder, PATHINFO_DIRNAME) . '/');
 
-        $zipArchive = $this->getMockBuilder(ZipArchive::class)
+        $zipArchive = $this->getMockBuilder(\ZipArchive::class)
             ->onlyMethods(['addEmptyDir', 'addFromString'])
             ->getMock();
         $zipArchive->expects(self::once())->method('addEmptyDir')->with(
@@ -221,7 +254,7 @@ class SiteConfigurationExportServiceTest extends UnitTestCase
                 'file' => $file,
             ]);
 
-        $zipArchive = $this->getMockBuilder(ZipArchive::class)
+        $zipArchive = $this->getMockBuilder(\ZipArchive::class)
             ->onlyMethods(['addFromString'])
             ->getMock();
 
@@ -239,6 +272,25 @@ class SiteConfigurationExportServiceTest extends UnitTestCase
         $reflection->setValue($exportService, $linkService);
 
         $exportService->addFileFromIdentifierToZip($zipArchive, 't3://file?uid=123');
+    }
+
+    #[Test]
+    public function addFileFromIdentifierToZipReturnsUnresolvedStringWhenLinkServiceThrowsException(): void
+    {
+        $linkService = $this->getMockBuilder(LinkService::class)
+            ->getMock();
+        $linkService->method('resolve')->willThrowException(new UnknownLinkHandlerException());
+
+        $zipArchive = $this->getMockBuilder(\ZipArchive::class)
+            ->getMock();
+
+        $siteFinder = $this->getMockBuilder(SiteFinder::class)->disableOriginalConstructor()->getMock();
+
+        $exportService = new SiteConfigurationExportService($linkService, $siteFinder);
+
+        $result = $exportService->addFileFromIdentifierToZip($zipArchive, 'unprocessed_string');
+
+        self::assertEquals('unprocessed_string', $result);
     }
 
     /**

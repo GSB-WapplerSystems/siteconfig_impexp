@@ -13,7 +13,8 @@
 	],
 	"require": {
 		"php": "^8.1",
-		"typo3/cms-core": "^12.4"
+		"typo3/cms-core": "^12.4",
+		"ext-zip": "*"
 	},
 	"require-dev": {
 		"captainhook/captainhook-phar": "^5.21",
@@ -45,8 +46,8 @@
 		"typo3/cms-backend": "^12.4",
 		"typo3/cms-extbase": "^12.4",
 		"typo3/cms-install": "^12.4",
-		"typo3/coding-standards": "^0.7",
-		"typo3/testing-framework": "dev-main"
+		"typo3/coding-standards": "^0.8",
+		"typo3/testing-framework": "^8.1"
 	},
 	"suggest": {
 		"ext-redis": "*"
@@ -91,8 +92,8 @@
 		"json:lint": "find . ! -path '*.composer/*' ! -path '*Build/*' ! -path '*node_modules/*' -name '*.json' | xargs -r php .composer/bin/jsonlint -q",
 		"phpcs:analyze": "php .composer/bin/php-cs-fixer fix --config .php-cs-fixer.dist.php -v --dry-run --using-cache no --diff",
 		"phpcs:fix": "php .composer/bin/php-cs-fixer fix --config .php-cs-fixer.dist.php -v --using-cache no --diff",
-		"phpmd:analyze": "php .composer/bin/phpmd Classes/ text cleancode,codesize,controversial,design,naming,unusedcode --baseline-file phpmd.baseline.xml",
-		"phpmd:generatebaseline": "php .composer/bin/phpmd Classes/ text cleancode,codesize,controversial,design,naming,unusedcode --baseline-file phpmd.baseline.xml --generate-baseline",
+		"phpmd:analyze": "php .composer/bin/phpmd Classes/ text gsb11.ruleset.xml --baseline-file phpmd.baseline.xml",
+		"phpmd:generatebaseline": "php .composer/bin/phpmd Classes/ text gsb11.ruleset.xml --baseline-file phpmd.baseline.xml --generate-baseline",
 		"phpstan:analyze": "php .composer/bin/phpstan analyse --no-progress",
 		"phpstan:generatebaseline": "php .composer/bin/phpstan analyse --no-progress --generate-baseline",
 		"typoscript:lint": "php .composer/bin/typoscript-lint -c .typoscript-lint.yml --ansi -n --fail-on-warnings -vvv Configuration/TypoScript",

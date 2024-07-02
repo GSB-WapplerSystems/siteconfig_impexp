@@ -36,22 +36,26 @@
             </div>
         </div>
 
-        <f:comment>
-        <!--
-        @TODO implement with #ITZBUNDPHP-2084
         <div class="card card-size-fixed-small">
 
-            <f:render partial="Card/Header" arguments="{ title: 'Import', subtitle: 'Site Configuration Import', icon: 'EXT:core/Resources/Public/Icons/T3Icons/svgs/actions/actions-file-t3d-upload.svg'}" />
+            <f:render
+                partial="Card/Header"
+                arguments="{
+                    title: '{f:translate(key: \'LLL:EXT:siteconfig_impexp/Resources/Private/Language/locallang.xlf:card.import.title\')}',
+                    subtitle: '{f:translate(key: \'LLL:EXT:siteconfig_impexp/Resources/Private/Language/locallang.xlf:card.import.subtitle\')}',
+                    icon: 'EXT:core/Resources/Public/Icons/T3Icons/svgs/actions/actions-file-t3d-upload.svg'
+                }"
+            />
 
             <div class="card-body">
-                <p class="card-text">Upload and import a previously exported site configuration<br /><br /><strong>Caution:</strong> this overwrites the currently active configuration</p>
+                <p class="card-text"><f:translate key="LLL:EXT:siteconfig_impexp/Resources/Private/Language/locallang.xlf:card.import.description" /></p>
             </div>
             <div class="card-footer">
-                <a role="button" class="btn btn-default" href="{f:be.uri(route: 'site_impexp', parameters: '{action: \'import\'}')}">Import Site Configuration from file</a>
+                <a role="button" class="btn btn-default" href="{f:be.uri(route: 'site_impexp', parameters: '{action: \'import\'}')}">
+                    <f:translate key="LLL:EXT:siteconfig_impexp/Resources/Private/Language/locallang.xlf:card.import.button" />
+                </a>
             </div>
         </div>
-        -->
-        </f:comment>
 
     </div>
 
