@@ -13,8 +13,8 @@
 	],
 	"require": {
 		"php": "^8.1",
-		"typo3/cms-core": "^12.4",
-		"ext-zip": "*"
+		"ext-zip": "*",
+		"typo3/cms-core": "^12.4"
 	},
 	"require-dev": {
 		"captainhook/captainhook-phar": "^5.21",
