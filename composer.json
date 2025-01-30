@@ -24,7 +24,7 @@
 		"doctrine/dbal": "^3.3 || ^4.0",
 		"ergebnis/composer-normalize": "^2.28",
 		"friendsofphp/php-cs-fixer": "^3.14",
-		"helmich/typo3-typoscript-lint": "3.1.0 || 3.2.0 || 3.2.1",
+		"helmich/typo3-typoscript-lint": "3.3.0",
 		"itzbund/captainhook-hooks": "^1.0",
 		"michielroos/typo3scan": "^1.7",
 		"mockery/mockery": "^1.6",
