@@ -1,4 +1,4 @@
-.composer
+vendor
 composer.lock
 .DS_Store
 coverage.cobertura.xml
