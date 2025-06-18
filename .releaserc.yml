@@ -37,16 +37,6 @@ plugins:
             hidden: false
   - - "@semantic-release/gitlab"
     - gitlabUrl: https://git.gsb-itzbund.de
-      assets:
-        - path: siteconfig_impexp.zip
-          label: Siteconfig Impexp (zip)
-          type: package
-        - path: Documentation/Release.md
-          label: Release Notes
-        - path: phpmetrics/*
-          label: php Metriken
-        - url: https://git.gsb-itzbund.de/gsb11/extensions/siteconfig_impexp/-/blob/main/README.md
-          label: README
 branches:
   - name: release
   - name: main
