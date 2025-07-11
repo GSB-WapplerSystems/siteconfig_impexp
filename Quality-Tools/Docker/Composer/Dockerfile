@@ -32,8 +32,9 @@ RUN apt-get update && \
 # hadolint ignore=SC2046
 RUN docker-php-ext-configure gd --with-libdir=/usr/include/ --with-jpeg --with-freetype && \
     docker-php-ext-install -j$(nproc) mysqli soap gd zip opcache intl pgsql pdo_pgsql exif && \
+    pecl install redis && \
     pecl install xdebug-3.4.1 && \
-    docker-php-ext-enable xdebug
+    docker-php-ext-enable redis xdebug
 
 RUN apt-get clean && \
     apt-get -y purge \
