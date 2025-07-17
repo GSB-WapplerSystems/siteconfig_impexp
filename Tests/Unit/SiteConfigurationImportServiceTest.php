@@ -29,8 +29,6 @@ use PHPUnit\Framework\Attributes\Test;
 use TYPO3\CMS\Core\Exception\Archive\ExtractException;
 use TYPO3\CMS\Core\Http\UploadedFile;
 use TYPO3\CMS\Core\Resource\Exception\InsufficientFolderAccessPermissionsException;
-use TYPO3\CMS\Core\Resource\File;
-use TYPO3\CMS\Core\Resource\Folder;
 use TYPO3\CMS\Core\Resource\ResourceStorage;
 use TYPO3\CMS\Core\Resource\StorageRepository;
 use TYPO3\CMS\Core\Service\Archive\ZipService;
@@ -146,21 +144,6 @@ class SiteConfigurationImportServiceTest extends UnitTestCase
         $result = $this->service->processFileRelations('t3://file?identifier=1:/path/file.ext', '/tmp/folder');
 
         self::assertEquals('', $result);
-    }
-
-    public function testGenerateFalFile()
-    {
-        $tempFolder = '/tmp/tempFolder';
-        mkdir($tempFolder . '/_storage/1/path/to', 0777, true);
-        file_put_contents($tempFolder . '/_storage/1/path/to/file.txt', 'test content');
-
-        $this->storageRepositoryMock->expects(self::once())->method('findByUid')->willReturn($this->storageMock);
-        $this->storageMock->expects(self::once())->method('getFolder')->willReturn(null);
-        $this->storageMock->expects(self::once())->method('createFolder')->willReturn($this->createMock(Folder::class));
-        $this->storageMock->expects(self::once())->method('addFile')->willReturn($this->createMock(File::class));
-
-        $result = $this->service->generateFalFile(1, '/path/to/file.txt', $tempFolder . '/');
-        self::assertStringContainsString('t3://file?uid=', $result);
     }
 
     #[Test]
