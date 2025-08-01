@@ -5,10 +5,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 -->
 
 <!-- PROJECT SHIELDS -->
-[![TYPO3 12](https://img.shields.io/badge/TYPO3-12-orange.svg)](https://get.typo3.org/version/12)
 
 # GSB&nbsp;11 Extension siteconfig_impexp
 
+[![TYPO3 13](https://img.shields.io/badge/TYPO3-13-orange.svg)](https://get.typo3.org/version/13)
 
 ## About
 The extension `siteconfig_impexp` provides a backend module to import and export the site configuration.
