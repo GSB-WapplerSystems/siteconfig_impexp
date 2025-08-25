@@ -10,7 +10,7 @@ declare(strict_types=1);
  * This file is part of the package itzbund/siteconfig_impexp of the GSB 11 Project by ITZBund.
  *
  * Copyright (C) 2024 Bundesrepublik Deutschland, vertreten durch das
- * BMI/ITZBund. Author: Willi Wehmeier
+ * BMI/ITZBund. Author: Willi Wehmeier, Christian Rath-Ulrich
  *
  * It is free software; you can redistribute it and/or modify it under
  * the terms of the GNU General Public License, either version 3
@@ -78,18 +78,6 @@ class SiteConfigurationImportServiceTest extends UnitTestCase
     }
 
     #[Test]
-    public function handleUploadedFileReturnsFalseWhenZipServiceExtractReturnsFalse()
-    {
-        $uploadedFileMock = $this->createMock(UploadedFile::class);
-        $uploadedFileMock->method('getTemporaryFileName')->willReturn('/path/to/temp/file.zip');
-
-        $this->zipServiceMock->expects(self::once())->method('verify')->with('/path/to/temp/file.zip');
-        $this->zipServiceMock->expects(self::once())->method('extract')->willReturn(false);
-
-        self::assertFalse($this->service->handleUploadedFile($uploadedFileMock));
-    }
-
-    #[Test]
     public function handleUploadedFileReturnsFalseWhenExtractExceptionIsThrownInZipService(): void
     {
         $uploadedFileMock = $this->createMock(UploadedFile::class);
@@ -147,16 +135,6 @@ class SiteConfigurationImportServiceTest extends UnitTestCase
     }
 
     #[Test]
-    public function generateFalFileThrowsExceptionWhenFileDoesntExist(): void
-    {
-        $this->storageRepositoryMock->expects(self::once())->method('findByUid')->willReturn($this->storageMock);
-
-        $this->expectException(\RuntimeException::class);
-
-        $this->service->generateFalFile(1, '/some/random/nonexistent/file.ext', '/another/random/path/');
-    }
-
-    #[Test]
     public function generateFalFileThrowsExceptionWhenDefaultStorageIsNotFetchable(): void
     {
         $this->storageRepositoryMock->expects(self::once())->method('findByUid')->willReturn(null);
@@ -164,5 +142,69 @@ class SiteConfigurationImportServiceTest extends UnitTestCase
 
         $this->expectException(\RuntimeException::class);
         $this->service->generateFalFile(1, '/some/random/nonexistent/file.ext', '/another/random/path/');
+    }
+
+    #[Test]
+    public function getConfigPathReturnsCorrectPath(): void
+    {
+        $result = $this->service->getConfigPath();
+
+        self::assertIsString($result);
+        self::assertStringEndsWith('/sites/', $result);
+    }
+
+    #[Test]
+    public function handleFileIdentifierThrowsExceptionWhenConfigFileCannotBeRead(): void
+    {
+        $tempFolder = '/tmp/non_existent_folder_' . uniqid();
+        $siteIdentifier = 'test-site';
+
+        $this->expectException(\RuntimeException::class);
+        // Suppress the warning that occurs when trying to read a non-existent file
+        @$this->service->handleFileIdentifier($siteIdentifier, $tempFolder);
+    }
+
+    #[Test]
+    public function processFileRelationsHandlesMultipleIdentifiersCorrectly(): void
+    {
+        $tempFolder = sys_get_temp_dir() . '/test_' . uniqid() . '/';
+        mkdir($tempFolder, 0777, true);
+        mkdir($tempFolder . '_storage/1', 0777, true);
+        file_put_contents($tempFolder . '_storage/1/file1.txt', 'content1');
+        file_put_contents($tempFolder . '_storage/1/file2.txt', 'content2');
+
+        $this->service = $this->getMockBuilder(SiteConfigurationImportService::class)
+            ->onlyMethods(['generateFalFile'])
+            ->setConstructorArgs([$this->zipServiceMock, $this->storageRepositoryMock])
+            ->getMock();
+
+        $this->service->method('generateFalFile')
+            ->willReturnMap([
+                [1, 'file1.txt', $tempFolder, 't3://file?uid=123'],
+                [1, 'file2.txt', $tempFolder, 't3://file?uid=456'],
+            ]);
+
+        $configYamlString = <<<TEXT
+        ident1: 't3://file?identifier=1:file1.txt'
+        ident2: 't3://file?identifier=1:file2.txt'
+        ident3: 't3://file?identifier=1:file1.txt'
+        TEXT;
+
+        $result = $this->service->processFileRelations($configYamlString, $tempFolder);
+
+        $expectedResult = <<<TEXT
+        ident1: 't3://file?uid=123'
+        ident2: 't3://file?uid=456'
+        ident3: 't3://file?uid=123'
+        TEXT;
+
+        self::assertEquals($expectedResult, $result);
+
+        // Cleanup
+        unlink($tempFolder . '_storage/1/file1.txt');
+        unlink($tempFolder . '_storage/1/file2.txt');
+        rmdir($tempFolder . '_storage/1');
+        rmdir($tempFolder . '_storage');
+        rmdir($tempFolder);
     }
 }

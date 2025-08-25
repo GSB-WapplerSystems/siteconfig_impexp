@@ -11,3 +11,5 @@ kics.yml
 .phplint.cache
 megalinter-reports
 megalinter-yaml
+Tests/.phpunit.cache
+Tests/_output/*
