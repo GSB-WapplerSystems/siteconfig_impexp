@@ -1,5 +1,5 @@
 FROM composer:2.8@sha256:adca13b22c7b77f7fc606353453be12ba93e0917c332b8b0fa5efe3a85bf27ab AS composer
-FROM php:8.4-apache@sha256:0d113313726de5f15498b1e6609c91d847e8e3b4b63a6867916805293e617a73
+FROM php:8.4-apache@sha256:b63893bc2ffc91249e3c086b9c76d64407ede14b58d70b92fb8f446ff226f3d4
 
 ARG username
 ARG uid
