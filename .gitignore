@@ -1,6 +1,15 @@
 vendor
 composer.lock
+.idea
 .DS_Store
-coverage.cobertura.xml
+/.vscode/
 /auth.json
-/Tests/.phpunit.cache
+.hadolint.yaml
+.mega-linter.yml
+.yamllint.yml
+kics.yml
+.phplint.cache
+megalinter-reports
+megalinter-yaml
+Tests/.phpunit.cache
+Tests/_output/*

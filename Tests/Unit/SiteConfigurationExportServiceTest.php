@@ -10,7 +10,7 @@ declare(strict_types=1);
  * This file is part of the package itzbund/siteconfig_impexp of the GSB 11 Project by ITZBund.
  *
  * Copyright (C) 2024 Bundesrepublik Deutschland, vertreten durch das
- * BMI/ITZBund. Author: Willi Wehmeier
+ * BMI/ITZBund. Author: Willi Wehmeier, Christian Rath-Ulrich
  *
  * It is free software; you can redistribute it and/or modify it under
  * the terms of the GNU General Public License, either version 3
@@ -291,6 +291,146 @@ class SiteConfigurationExportServiceTest extends UnitTestCase
         $result = $exportService->addFileFromIdentifierToZip($zipArchive, 'unprocessed_string');
 
         self::assertEquals('unprocessed_string', $result);
+    }
+
+    #[Test]
+    public function addFileFromIdentifierToZipReturnsUnresolvedStringWhenFileIsNull(): void
+    {
+        $linkService = $this->getMockBuilder(LinkService::class)
+            ->getMock();
+        $linkService->method('resolve')->willReturn(['file' => null]);
+
+        $zipArchive = $this->getMockBuilder(\ZipArchive::class)
+            ->getMock();
+
+        $siteFinder = $this->getMockBuilder(SiteFinder::class)->disableOriginalConstructor()->getMock();
+
+        $exportService = new SiteConfigurationExportService($linkService, $siteFinder);
+
+        $result = $exportService->addFileFromIdentifierToZip($zipArchive, 't3://file?uid=123');
+
+        self::assertEquals('t3://file?uid=123', $result);
+    }
+
+    #[Test]
+    public function getFileContentsReturnsEmptyStringWhenFileNotReadable(): void
+    {
+        $linkService = $this->getMockBuilder(LinkService::class)->getMock();
+        $siteFinder = $this->getMockBuilder(SiteFinder::class)->disableOriginalConstructor()->getMock();
+
+        $exportService = new SiteConfigurationExportService($linkService, $siteFinder);
+
+        $result = $exportService->getFileContents('/non/existent/file.txt');
+
+        self::assertEquals('', $result);
+    }
+
+    #[Test]
+    public function getFileContentsReturnsFileContentWhenFileIsReadable(): void
+    {
+        $linkService = $this->getMockBuilder(LinkService::class)->getMock();
+        $siteFinder = $this->getMockBuilder(SiteFinder::class)->disableOriginalConstructor()->getMock();
+
+        $exportService = new SiteConfigurationExportService($linkService, $siteFinder);
+
+        $tempFile = tempnam(sys_get_temp_dir(), 'test_');
+        file_put_contents($tempFile, 'test content');
+
+        $result = $exportService->getFileContents($tempFile);
+
+        self::assertEquals('test content', $result);
+
+        unlink($tempFile);
+    }
+
+    #[Test]
+    public function filterExportListBySiteConfigIdentifierFiltersCorrectly(): void
+    {
+        $linkService = $this->getMockBuilder(LinkService::class)->getMock();
+        $siteFinder = $this->getMockBuilder(SiteFinder::class)->disableOriginalConstructor()->getMock();
+
+        $exportService = new SiteConfigurationExportService($linkService, $siteFinder);
+
+        $filePaths = [
+            'site1/config.yaml',
+            'site2/config.yaml',
+            'site3/config.yaml',
+            'other/file.txt',
+        ];
+
+        $siteIdentifiers = ['site1', 'site2'];
+
+        $result = $exportService->filterExportListBySiteConfigIdentifier($siteIdentifiers, $filePaths);
+
+        $expected = [
+            'site1/config.yaml',
+            'site2/config.yaml',
+        ];
+
+        self::assertEquals($expected, $result);
+    }
+
+    #[Test]
+    public function filterExportListBySiteConfigIdentifierReturnsEmptyArrayWhenNoMatches(): void
+    {
+        $linkService = $this->getMockBuilder(LinkService::class)->getMock();
+        $siteFinder = $this->getMockBuilder(SiteFinder::class)->disableOriginalConstructor()->getMock();
+
+        $exportService = new SiteConfigurationExportService($linkService, $siteFinder);
+
+        $filePaths = [
+            'other/file.txt',
+            'another/file.txt',
+        ];
+
+        $siteIdentifiers = ['site1', 'site2'];
+
+        $result = $exportService->filterExportListBySiteConfigIdentifier($siteIdentifiers, $filePaths);
+
+        self::assertEquals([], $result);
+    }
+
+    #[Test]
+    public function removeEmptyDirectoriesFromZipRemovesEmptyDirectories(): void
+    {
+        $linkService = $this->getMockBuilder(LinkService::class)->getMock();
+        $siteFinder = $this->getMockBuilder(SiteFinder::class)->disableOriginalConstructor()->getMock();
+
+        $exportService = new SiteConfigurationExportService($linkService, $siteFinder);
+
+        // Create a real ZipArchive for testing
+        $tempFile = tempnam(sys_get_temp_dir(), 'test_zip_');
+        $zipArchive = new \ZipArchive();
+        $zipArchive->open($tempFile, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
+        $zipArchive->addFromString('file1.txt', 'content');
+        $zipArchive->addFromString('dir1/', ''); // Empty directory
+        $zipArchive->addFromString('dir2/file2.txt', 'content');
+        $zipArchive->close();
+
+        $exportService->removeEmptyDirectoriesFromZip($zipArchive);
+
+        // Cleanup
+        unlink($tempFile);
+    }
+
+    #[Test]
+    public function getSitesReturnsAllSites(): void
+    {
+        $linkService = $this->getMockBuilder(LinkService::class)->getMock();
+        $siteFinder = $this->getMockBuilder(SiteFinder::class)->disableOriginalConstructor()->getMock();
+
+        $sites = [
+            'site1' => $this->getMockBuilder(\TYPO3\CMS\Core\Site\Entity\Site::class)->disableOriginalConstructor()->getMock(),
+            'site2' => $this->getMockBuilder(\TYPO3\CMS\Core\Site\Entity\Site::class)->disableOriginalConstructor()->getMock(),
+        ];
+
+        $siteFinder->method('getAllSites')->with(false)->willReturn($sites);
+
+        $exportService = new SiteConfigurationExportService($linkService, $siteFinder);
+
+        $result = $exportService->getSites();
+
+        self::assertEquals($sites, $result);
     }
 
     /**

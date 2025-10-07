@@ -158,8 +158,13 @@ class SiteConfigurationExportService
             return $item;
         }
 
-        /** @var File $file */
-        $file = $linkResource['file'];
+        /** @var File|null $file */
+        $file = $linkResource['file'] ?? null;
+
+        // Check if file exists and is valid (TYPO3 13 compatibility)
+        if ($file === null) {
+            return $item;
+        }
 
         $path = '_storage/' . preg_replace('/([0-9]+)\:/', '$1', $file->getCombinedIdentifier());
 

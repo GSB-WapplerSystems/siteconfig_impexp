@@ -27,7 +27,7 @@ namespace ITZBund\SiteconfigImpexp\Service;
 use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\Exception\Archive\ExtractException;
 use TYPO3\CMS\Core\Http\UploadedFile;
-use TYPO3\CMS\Core\Resource\DuplicationBehavior;
+use TYPO3\CMS\Core\Resource\Enum\DuplicationBehavior;
 use TYPO3\CMS\Core\Resource\Exception\ExistingTargetFileNameException;
 use TYPO3\CMS\Core\Resource\Exception\ExistingTargetFolderException;
 use TYPO3\CMS\Core\Resource\Exception\InsufficientFolderAccessPermissionsException;
@@ -38,6 +38,10 @@ use TYPO3\CMS\Core\Service\Archive\ZipService;
 use TYPO3\CMS\Core\SingletonInterface;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
+/**
+ * @phpstan-ignore-next-line
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
+ */
 class SiteConfigurationImportService implements SingletonInterface
 {
     private string $configPath;
@@ -113,7 +117,7 @@ class SiteConfigurationImportService implements SingletonInterface
         $yamlFile = file_get_contents($tempFolder . $siteIdentifier . '/config.yaml');
 
         if ($yamlFile === false) {
-            throw new \RuntimeException('Could not read file: ' . $tempFolder . $siteIdentifier . '/config.yaml');
+            throw new \RuntimeException('Could not read file: ' . $tempFolder . $siteIdentifier . '/config.yaml', 1751981527);
         }
 
         $processedYamlString = $this->processFileRelations($yamlFile, $tempFolder);
@@ -172,25 +176,30 @@ class SiteConfigurationImportService implements SingletonInterface
         }
 
         if ($storage === null) {
-            throw new \RuntimeException('No valid file storage found.');
+            throw new \RuntimeException('No valid file storage found.', 1751981528);
         }
 
         $tmpFilePath = $tmpSiteFolder . '_storage/' . $storageUid . $filePath;
 
-        if (! file_exists($tmpFilePath)) {
+        if (!file_exists($tmpFilePath)) {
             throw new \RuntimeException(
                 'Trying to import a non existent file in the extracted site configuration export. ' .
-                'Tried to access file at ' . $tmpFilePath
+                'Tried to access file at ' . $tmpFilePath,
+                1751981527
             );
         }
 
-        $pathInfo = pathinfo($filePath);
+        $pathInfo = \pathinfo($filePath);
         $fileName = $pathInfo['basename'];
-        $dirName = $pathInfo['dirname'];
+        $dirName = $pathInfo['dirname'] ?? null;
 
-        $folder = $storage->getFolder($dirName);
+        if ($dirName === null) {
+            throw new \RuntimeException('No directory name found.', 1751981529);
+        }
 
-        if ($folder === null) {
+        try {
+            $folder = $storage->getFolder($dirName);
+        } catch (\Exception $e) {
             $folder = $storage->createFolder($dirName);
         }
 
