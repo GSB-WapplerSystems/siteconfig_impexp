@@ -1,4 +1,4 @@
-FROM composer:2.8@sha256:3ca62a8176c743eebef305ac2b93094a733dd5a34b5c1e3d3cf6cbbbd0792649 AS composer
+FROM composer:2.8@sha256:23b68157c13e1bcc91908f5119da5537cf908983bb35bb2424f461ca5440d3e6 AS composer
 FROM php:8.3.27-apache@sha256:ebf745cfde170597886056a9dc11fb4298d6f180e14428f0445f4eabe2f78421
 
 ARG username
