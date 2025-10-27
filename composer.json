@@ -14,18 +14,17 @@
   "require": {
     "php": "^8.3",
     "ext-zip": "*",
+    "typo3/cms-backend": "^13.4",
     "typo3/cms-core": "^13.4"
   },
   "require-dev": {
     "ergebnis/composer-normalize": "^2.47.0",
     "helmich/typo3-typoscript-lint": "^3.3.0",
     "phpmd/phpmd": "^2.13",
+    "shipmonk/composer-dependency-analyser": "^1.8",
     "ssch/typo3-rector": "^3.5",
     "typo3/coding-standards": "^0.8",
     "typo3/testing-framework": "^8.2"
-  },
-  "suggest": {
-    "ext-redis": "*"
   },
   "repositories": [
     {
