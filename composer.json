@@ -1,6 +1,6 @@
 {
   "name": "itzbund/siteconfig-impexp",
-  "description": "Siteconfig Import-Export. This is Part of the Goverment Site Build (GSB) 11. Der GSB 11 ist eine Maßnahme der Dienstekonsolidierung Bund (DKB) des Bundesministeriums des Innern und für Heimat (BMI) und wird im Auftrag des Informationstechnikzentrums Bund (ITZBund) durchgeführt.",
+  "description": "Site configuration import and export functionality for Government Site Builder (GSB) 11. This is part of the Government Site Builder (GSB) 11. The GSB 11 is a measure of the Dienstekonsolidierung Bund (DKB) of the Federal Ministry of the Interior and for Homeland (BMI) and is carried out on behalf of the Information Technology Center of the Federal Government (ITZBund).",
   "license": [
     "GPL-3.0-or-later"
   ],
@@ -12,45 +12,19 @@
     }
   ],
   "require": {
-    "php": "^8.1",
+    "php": "^8.3",
     "ext-zip": "*",
-    "typo3/cms-core": "^12.4"
+    "typo3/cms-backend": "^13.4",
+    "typo3/cms-core": "^13.4"
   },
   "require-dev": {
-    "captainhook/captainhook-phar": "^5.21",
-    "codeception/codeception": "*",
-    "codeception/module-asserts": "*",
-    "codeception/module-db": "*",
-    "doctrine/dbal": "^3.3 || ^4.0",
-    "ergebnis/composer-normalize": "^2.28",
-    "friendsofphp/php-cs-fixer": "^3.14",
-    "helmich/typo3-typoscript-lint": "3.3.0",
-    "itzbund/captainhook-hooks": "^1.0",
-    "michielroos/typo3scan": "^1.7",
-    "mockery/mockery": "^1.6",
-    "php-coveralls/php-coveralls": "^2.5",
+    "ergebnis/composer-normalize": "^2.47.0",
+    "helmich/typo3-typoscript-lint": "^3.3.0",
     "phpmd/phpmd": "^2.13",
-    "phpspec/prophecy": "^1.19",
-    "phpstan/extension-installer": "^1.2",
-    "phpstan/phpstan": "^1.10",
-    "phpstan/phpstan-phpunit": "^1.3",
-    "phpstan/phpstan-strict-rules": "^1.5",
-    "phpunit/phpunit": "^10.0 || ^11.0",
-    "ramsey/conventional-commits": "^1.5",
-    "saschaegerer/phpstan-typo3": "^1.8",
-    "sbuerk/typo3-cmscomposerinstallers-testingframework-bridge": "^0.1.2",
-    "seld/jsonlint": "^1.9",
-    "squizlabs/php_codesniffer": "^4.0",
-    "ssch/typo3-rector": "^1.1 || ^2.0",
-    "symfony/yaml": "^6.1 || ^7.0",
-    "typo3/cms-backend": "^12.4",
-    "typo3/cms-extbase": "^12.4",
-    "typo3/cms-install": "^12.4",
+    "shipmonk/composer-dependency-analyser": "^1.8",
+    "ssch/typo3-rector": "^3.5",
     "typo3/coding-standards": "^0.8",
-    "typo3/testing-framework": "^8.1"
-  },
-  "suggest": {
-    "ext-redis": "*"
+    "typo3/testing-framework": "^8.2"
   },
   "repositories": [
     {

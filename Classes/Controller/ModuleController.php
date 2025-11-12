@@ -31,12 +31,13 @@ use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Backend\Routing\UriBuilder;
 use TYPO3\CMS\Backend\Template\ModuleTemplate;
 use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
+use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Http\RedirectResponse;
 use TYPO3\CMS\Core\Http\ResponseFactory;
 use TYPO3\CMS\Core\Http\StreamFactory;
 use TYPO3\CMS\Core\Http\UploadedFile;
-use TYPO3\CMS\Core\Imaging\Icon;
 use TYPO3\CMS\Core\Imaging\IconFactory;
+use TYPO3\CMS\Core\Imaging\IconSize;
 use TYPO3\CMS\Core\Localization\LanguageService;
 use TYPO3\CMS\Core\Messaging\FlashMessage;
 use TYPO3\CMS\Core\Messaging\FlashMessageQueue;
@@ -46,6 +47,12 @@ use TYPO3\CMS\Core\Page\PageRenderer;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
+/**
+ * @phpstan-ignore-next-line
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
+ * @phpstan-ignore-next-line
+ * @SuppressWarnings(PHPMD.ExcessiveParameterList)
+ */
 class ModuleController
 {
     public function __construct(
@@ -58,6 +65,7 @@ class ModuleController
         private readonly UriBuilder $uriBuilder,
         private readonly PageRenderer $pageRenderer,
         private readonly FlashMessageService $flashMessageService,
+        private readonly Context $context,
     ) {}
 
     public function handleRequest(ServerRequestInterface $request): ResponseInterface
@@ -131,7 +139,7 @@ class ModuleController
         /** @var array<string,mixed> $body */
         $body = $request->getParsedBody();
 
-        $fileName = 'site_configuration_export_' . date('YmdHi', $GLOBALS['EXEC_TIME']) . '.zip';
+        $fileName = 'site_configuration_export_' . date('YmdHi', $this->context->getPropertyFromAspect('date', 'timestamp')) . '.zip';
 
         $filePath = $this->exportService->createArchive($body['sites'] ?? null);
 
@@ -154,7 +162,7 @@ class ModuleController
             ->setTitle($this->getLanguageService()->sL(
                 'LLL:EXT:siteconfig_impexp/Resources/Private/Language/locallang.xlf:module.backButton'
             ))
-            ->setIcon($this->iconFactory->getIcon('actions-close', Icon::SIZE_SMALL))
+            ->setIcon($this->iconFactory->getIcon('actions-close', IconSize::SMALL))
             ->setShowLabelText(true)
             ->setHref(
                 $this->uriBuilder->buildUriFromRoute('site_impexp')->__toString()
