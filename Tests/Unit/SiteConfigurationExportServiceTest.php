@@ -69,7 +69,7 @@ class SiteConfigurationExportServiceTest extends UnitTestCase
     }
 
     #[Test]
-    public function processFileRelationsFetchesCorrectIdentifiers(): void
+    public function processConfigYamlFileRelationsFetchesCorrectIdentifiers(): void
     {
         $exportService = $this->getMockBuilder(SiteConfigurationExportService::class)
             ->onlyMethods(['addFileFromIdentifierToZip'])
@@ -81,7 +81,7 @@ class SiteConfigurationExportServiceTest extends UnitTestCase
         $stringToTest = file_get_contents(__DIR__ . '/../Fixtures/config.yaml') ?: '';
         $exportService->expects(self::exactly(3))->method('addFileFromIdentifierToZip');
 
-        $exportService->processFileRelations($zipArchive, $stringToTest);
+        $exportService->processConfigYamlFileRelations($zipArchive, $stringToTest);
     }
 
     #[Test]
@@ -163,7 +163,7 @@ class SiteConfigurationExportServiceTest extends UnitTestCase
     {
         $exportService = $this->getMockBuilder(SiteConfigurationExportService::class)
             ->disableOriginalConstructor()
-            ->onlyMethods(['processFileRelations'])
+            ->onlyMethods(['processConfigYamlFileRelations'])
             ->getMock();
 
         $testFile = $this->createTestFile('txt', '');
@@ -174,7 +174,7 @@ class SiteConfigurationExportServiceTest extends UnitTestCase
             ->onlyMethods(['addFromString'])
             ->getMock();
 
-        $exportService->expects(self::never())->method('processFileRelations');
+        $exportService->expects(self::never())->method('processConfigYamlFileRelations');
 
         $exportService->addFileToArchive($zipArchive, pathinfo($testFile, PATHINFO_BASENAME));
 
@@ -186,22 +186,27 @@ class SiteConfigurationExportServiceTest extends UnitTestCase
     {
         $exportService = $this->getMockBuilder(SiteConfigurationExportService::class)
             ->disableOriginalConstructor()
-            ->onlyMethods(['processFileRelations'])
+            ->onlyMethods(['processConfigYamlFileRelations'])
             ->getMock();
 
-        $testFile = $this->createTestFile('yaml', 'dummycontent');
+        // Create a config.yaml file (not settings.yaml) to trigger processConfigYamlFileRelations
+        $testDir = sys_get_temp_dir() . '/test_' . uniqid();
+        mkdir($testDir, 0777, true);
+        $testFile = $testDir . '/config.yaml';
+        file_put_contents($testFile, 'dummycontent');
 
         $reflection = new \ReflectionProperty(SiteConfigurationExportService::class, 'sitesPath');
-        $reflection->setValue($exportService, pathinfo($testFile, PATHINFO_DIRNAME) . '/');
+        $reflection->setValue($exportService, $testDir . '/');
 
         $zipArchive = $this->getMockBuilder(\ZipArchive::class)
             ->onlyMethods(['addFromString'])
             ->getMock();
 
-        $exportService->expects(self::once())->method('processFileRelations');
-        $exportService->addFileToArchive($zipArchive, pathinfo($testFile, PATHINFO_BASENAME));
+        $exportService->expects(self::once())->method('processConfigYamlFileRelations');
+        $exportService->addFileToArchive($zipArchive, 'config.yaml');
 
         unlink($testFile);
+        rmdir($testDir);
     }
 
     #[Test]
@@ -209,7 +214,7 @@ class SiteConfigurationExportServiceTest extends UnitTestCase
     {
         $exportService = $this->getMockBuilder(SiteConfigurationExportService::class)
             ->disableOriginalConstructor()
-            ->onlyMethods(['processFileRelations'])
+            ->onlyMethods(['processConfigYamlFileRelations'])
             ->getMock();
 
         $testFolder = $this->createTestFile(null);
@@ -224,7 +229,7 @@ class SiteConfigurationExportServiceTest extends UnitTestCase
             pathinfo($testFolder, PATHINFO_BASENAME)
         );
 
-        $exportService->expects(self::never())->method('processFileRelations');
+        $exportService->expects(self::never())->method('processConfigYamlFileRelations');
         $zipArchive->expects(self::never())->method('addFromString');
 
         $exportService->addFileToArchive($zipArchive, pathinfo($testFolder, PATHINFO_BASENAME));
@@ -431,6 +436,112 @@ class SiteConfigurationExportServiceTest extends UnitTestCase
         $result = $exportService->getSites();
 
         self::assertEquals($sites, $result);
+    }
+
+    #[Test]
+    public function processSettingsYamlFileRelationsConvertsValidFileUids(): void
+    {
+        // Initialize TYPO3 Environment
+        \TYPO3\CMS\Core\Core\Environment::initialize(
+            new \TYPO3\CMS\Core\Core\ApplicationContext('Testing'),
+            true,
+            false,
+            sys_get_temp_dir(),
+            sys_get_temp_dir() . '/public',
+            sys_get_temp_dir() . '/var',
+            sys_get_temp_dir() . '/config/system',
+            sys_get_temp_dir() . '/index.php',
+            'linux',
+        );
+
+        $linkService = $this->getMockBuilder(LinkService::class)
+            ->onlyMethods(['resolve'])
+            ->getMock();
+
+        $file = $this->getMockBuilder(\TYPO3\CMS\Core\Resource\File::class)
+            ->disableOriginalConstructor()
+            ->onlyMethods(['getCombinedIdentifier', 'getContents'])
+            ->getMock();
+
+        $file->method('getContents')->willReturn('dummy file content');
+        $file->method('getCombinedIdentifier')->willReturn('1:/path/to/file/dummy.txt');
+
+        $linkService->expects(self::exactly(2))
+            ->method('resolve')
+            ->with(self::logicalOr(
+                self::equalTo('t3://file?uid=994'),
+                self::equalTo('t3://file?uid=123')
+            ))
+            ->willReturnCallback(function ($link) use ($file) {
+                if ($link === 't3://file?uid=994') {
+                    return ['file' => $file];
+                }
+                // For other values, return null (not a file)
+                return ['file' => null];
+            });
+
+        $zipArchive = $this->getMockBuilder(\ZipArchive::class)
+            ->onlyMethods(['addFromString'])
+            ->getMock();
+
+        $zipArchive->expects(self::once())->method('addFromString')->with(
+            '_storage/1/path/to/file/dummy.txt',
+            'dummy file content'
+        );
+
+        $siteFinder = $this->getMockBuilder(SiteFinder::class)->disableOriginalConstructor()->getMock();
+
+        $exportService = new SiteConfigurationExportService($linkService, $siteFinder);
+
+        $settingsYamlContent = "logos.gsb-logo-big: 994\nother.setting: 123\n";
+        $result = $exportService->processSettingsYamlFileRelations($zipArchive, $settingsYamlContent);
+
+        self::assertStringContainsString('logos.gsb-logo-big: t3://file?identifier=1:/path/to/file/dummy.txt', $result);
+        self::assertStringContainsString('other.setting: 123', $result);
+    }
+
+    #[Test]
+    public function processSettingsYamlFileRelationsLeavesNonFileUidsUnchanged(): void
+    {
+        // Initialize TYPO3 Environment
+        \TYPO3\CMS\Core\Core\Environment::initialize(
+            new \TYPO3\CMS\Core\Core\ApplicationContext('Testing'),
+            true,
+            false,
+            sys_get_temp_dir(),
+            sys_get_temp_dir() . '/public',
+            sys_get_temp_dir() . '/var',
+            sys_get_temp_dir() . '/config/system',
+            sys_get_temp_dir() . '/index.php',
+            'linux',
+        );
+
+        $linkService = $this->getMockBuilder(LinkService::class)
+            ->onlyMethods(['resolve'])
+            ->getMock();
+
+        // resolve will be called for logos.gsb-logo-big: 123 (not a page/storage/link reference)
+        // other.setting: 456 won't be checked as it's not a file reference
+        $linkService->expects(self::atLeastOnce())
+            ->method('resolve')
+            ->with(self::logicalOr(
+                self::equalTo('t3://file?uid=123'),
+                self::equalTo('t3://file?uid=456')
+            ))
+            ->willThrowException(new UnknownLinkHandlerException());
+
+        $zipArchive = $this->getMockBuilder(\ZipArchive::class)
+            ->getMock();
+
+        $siteFinder = $this->getMockBuilder(SiteFinder::class)->disableOriginalConstructor()->getMock();
+
+        $exportService = new SiteConfigurationExportService($linkService, $siteFinder);
+
+        $settingsYamlContent = "logos.gsb-logo-big: 123\nother.setting: 456\n";
+        $result = $exportService->processSettingsYamlFileRelations($zipArchive, $settingsYamlContent);
+
+        // Should remain unchanged if not a valid file UID
+        self::assertEquals($settingsYamlContent, $result);
     }
 
     /**
