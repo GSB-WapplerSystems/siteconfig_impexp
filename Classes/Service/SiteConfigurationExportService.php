@@ -166,6 +166,9 @@ class SiteConfigurationExportService
      */
     public function processSettingsYamlFileRelations(\ZipArchive $zip, string $content): string
     {
+        // Remove encrypted password fields first
+        $content = $this->removeEncryptedPasswordFields($content);
+
         // Process numeric UIDs (e.g., "logos.gsb-logo-big: 994")
         return preg_replace_callback(
             '/^([^:]+):\s*[\'"]?(\d+)[\'"]?\s*$/m',
@@ -193,6 +196,26 @@ class SiteConfigurationExportService
             },
             $content
         ) ?? '';
+    }
+
+    /**
+     * Removes encrypted password fields from YAML content
+     * Removes all lines where the value starts with ###ENCRYPTED###
+     */
+    private function removeEncryptedPasswordFields(string $content): string
+    {
+        // Remove lines that contain values starting with ###ENCRYPTED###
+        // Pattern matches: key: '###ENCRYPTED###...' or key: "###ENCRYPTED###..." or key: ###ENCRYPTED###...
+        $result = preg_replace(
+            '/^[^:]+:\s*[\'"]?###ENCRYPTED###[^\r\n]*[\'"]?\s*$/m',
+            '',
+            $content
+        ) ?? $content;
+
+        // Remove multiple consecutive empty lines (more than 2)
+        $result = preg_replace('/\n{3,}/', "\n\n", $result) ?? $result;
+
+        return $result;
     }
 
     /**

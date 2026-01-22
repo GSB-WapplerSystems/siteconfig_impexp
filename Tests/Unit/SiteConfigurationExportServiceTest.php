@@ -544,6 +544,44 @@ class SiteConfigurationExportServiceTest extends UnitTestCase
         self::assertEquals($settingsYamlContent, $result);
     }
 
+    #[Test]
+    public function processSettingsYamlFileRelationsRemovesEncryptedPasswordFields(): void
+    {
+        // Initialize TYPO3 Environment
+        \TYPO3\CMS\Core\Core\Environment::initialize(
+            new \TYPO3\CMS\Core\Core\ApplicationContext('Testing'),
+            true,
+            false,
+            sys_get_temp_dir(),
+            sys_get_temp_dir() . '/public',
+            sys_get_temp_dir() . '/var',
+            sys_get_temp_dir() . '/config/system',
+            sys_get_temp_dir() . '/index.php',
+            'linux',
+        );
+
+        $linkService = $this->getMockBuilder(LinkService::class)
+            ->getMock();
+
+        $zipArchive = $this->getMockBuilder(\ZipArchive::class)
+            ->getMock();
+
+        $siteFinder = $this->getMockBuilder(SiteFinder::class)->disableOriginalConstructor()->getMock();
+
+        $exportService = new SiteConfigurationExportService($linkService, $siteFinder);
+
+        $settingsYamlContent = "newsletter.sympa.password: '###ENCRYPTED###xG8j0S2V7muQAorCUVMKeEjuOo7KZ2RzncSrjbg9v5g='\nother.setting: 123\nfooooooooo: \"###ENCRYPTED###test123\"\nnormal.setting: value\n";
+        $result = $exportService->processSettingsYamlFileRelations($zipArchive, $settingsYamlContent);
+
+        // Encrypted password fields should be removed
+        self::assertStringNotContainsString('newsletter.sympa.password', $result);
+        self::assertStringNotContainsString('fooooooooo', $result);
+        self::assertStringNotContainsString('###ENCRYPTED###', $result);
+        // Other settings should remain
+        self::assertStringContainsString('other.setting: 123', $result);
+        self::assertStringContainsString('normal.setting: value', $result);
+    }
+
     /**
      * @param string|null $ending desired file ending or null, if a folder should be created
      * @return string path to the created temporary file
