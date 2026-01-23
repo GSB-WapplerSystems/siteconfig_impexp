@@ -114,24 +114,50 @@ class SiteConfigurationImportService implements SingletonInterface
 
     public function handleFileIdentifier(string $siteIdentifier, string $tempFolder): void
     {
-        $yamlFile = file_get_contents($tempFolder . $siteIdentifier . '/config.yaml');
-
-        if ($yamlFile === false) {
-            throw new \RuntimeException('Could not read file: ' . $tempFolder . $siteIdentifier . '/config.yaml', 1751981527);
-        }
-
-        $processedYamlString = $this->processFileRelations($yamlFile, $tempFolder);
-
         GeneralUtility::mkdir(
             $this->configPath . $siteIdentifier
         );
-        GeneralUtility::writeFile(
-            file: $this->configPath . $siteIdentifier . '/config.yaml',
-            content: $processedYamlString,
-        );
+
+        // Import config.yaml
+        $configYamlFile = $tempFolder . $siteIdentifier . '/config.yaml';
+        if (file_exists($configYamlFile)) {
+            $yamlFile = file_get_contents($configYamlFile);
+
+            if ($yamlFile === false) {
+                throw new \RuntimeException('Could not read file: ' . $configYamlFile, 1751981527);
+            }
+
+            $processedYamlString = $this->processConfigYamlFileRelations($yamlFile, $tempFolder);
+
+            GeneralUtility::writeFile(
+                file: $this->configPath . $siteIdentifier . '/config.yaml',
+                content: $processedYamlString,
+            );
+        }
+
+        // Import settings.yaml
+        $settingsYamlFile = $tempFolder . $siteIdentifier . '/settings.yaml';
+        if (file_exists($settingsYamlFile)) {
+            $settingsYamlContent = file_get_contents($settingsYamlFile);
+
+            if ($settingsYamlContent === false) {
+                throw new \RuntimeException('Could not read file: ' . $settingsYamlFile, 1751981527);
+            }
+
+            $processedSettingsYamlString = $this->processSettingsYamlFileRelations($settingsYamlContent, $tempFolder);
+
+            GeneralUtility::writeFile(
+                file: $this->configPath . $siteIdentifier . '/settings.yaml',
+                content: $processedSettingsYamlString,
+            );
+        }
     }
 
-    public function processFileRelations(string $configYamlString, string $tmpSitePath): string
+    /**
+     * Processes file relations in config.yaml during import
+     * Converts t3://file?identifier=... back to t3://file?uid=... format
+     */
+    public function processConfigYamlFileRelations(string $configYamlString, string $tmpSitePath): string
     {
         $resolved = [];
 
@@ -159,6 +185,49 @@ class SiteConfigurationImportService implements SingletonInterface
             },
             $configYamlString
         ) ?? '';
+    }
+
+    /**
+     * Processes file relations in settings.yaml during import
+     * Converts t3://file?identifier=... back to t3://file?uid=... and then to simple numeric UID
+     */
+    public function processSettingsYamlFileRelations(string $settingsYamlString, string $tmpSitePath): string
+    {
+        $resolved = [];
+
+        // First, convert t3://file?identifier=... to t3://file?uid=...
+        // Match pattern: t3://file?identifier=1:/path/to/file.ext or t3://file?identifier=1:path/to/file.ext
+        $settingsYamlString = preg_replace_callback(
+            '/^([^:]+):\s*[\'"]?(t3:\/\/file\?identifier=(\d)+:([^\'"\s]+))[\'"]?\s*$/m',
+            function (array $matches) use ($tmpSitePath, &$resolved) {
+                $key = trim($matches[1]);
+                $originalValue = $matches[2];
+                $storageUid = (int)$matches[3];
+                $filePath = $matches[4];
+
+                // Don't process relations to the same identifier multiple times; the resource has already been moved
+                if (isset($resolved[$filePath])) {
+                    return $key . ': ' . $resolved[$filePath];
+                }
+
+                try {
+                    $processedFile = $this->generateFalFile(
+                        storageUid: $storageUid,
+                        filePath: $filePath,
+                        tmpSiteFolder: $tmpSitePath,
+                    );
+                    $resolved[$filePath] = $processedFile;
+                    return $key . ': ' . $processedFile;
+                } catch (\Exception) {
+                    // If file import fails, keep original identifier to avoid YAML syntax errors
+                    return $key . ': ' . $originalValue;
+                }
+            },
+            $settingsYamlString
+        ) ?? '';
+
+        // Then, convert t3://file?uid=XXX back to simple numeric UID
+        return $this->convertFileUidsToNumeric($settingsYamlString);
     }
 
     /**
@@ -212,6 +281,27 @@ class SiteConfigurationImportService implements SingletonInterface
         );
 
         return 't3://file?uid=' . $file->getUid();
+    }
+
+    /**
+     * Converts t3://file?uid=XXX back to simple numeric UID in settings.yaml
+     * After processFileRelations(), the identifier links are converted to t3://file?uid=XXX,
+     * so we extract the UID and convert it back to a simple number
+     */
+    public function convertFileUidsToNumeric(string $settingsYamlString): string
+    {
+        // Match t3://file?uid=XXX with or without quotes, handle various formats
+        // Pattern: key: t3://file?uid=123 or key: 't3://file?uid=123' or key: "t3://file?uid=123"
+        return preg_replace_callback(
+            '/^([^:]+):\s*([\'"]?)(t3:\/\/file\?uid=(\d+))([\'"]?)\s*$/m',
+            function (array $matches) {
+                $key = trim($matches[1]);
+                $uid = $matches[4];
+                // Return only the numeric UID without t3://file?uid= prefix
+                return $key . ': ' . $uid;
+            },
+            $settingsYamlString
+        ) ?? $settingsYamlString;
     }
 
     public function getConfigPath(): string

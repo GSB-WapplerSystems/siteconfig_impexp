@@ -60,35 +60,35 @@ class SiteConfigurationExportServiceEdgeCasesTest extends UnitTestCase
     }
 
     #[Test]
-    public function processFileRelationsWithEmptyContentReturnsEmptyString(): void
+    public function processConfigYamlFileRelationsWithEmptyContentReturnsEmptyString(): void
     {
         $zipArchive = $this->getMockBuilder(\ZipArchive::class)->getMock();
 
-        $result = $this->exportService->processFileRelations($zipArchive, '');
+        $result = $this->exportService->processConfigYamlFileRelations($zipArchive, '');
 
         self::assertEquals('', $result);
     }
 
     #[Test]
-    public function processFileRelationsWithNoFileReferencesReturnsOriginalContent(): void
+    public function processConfigYamlFileRelationsWithNoFileReferencesReturnsOriginalContent(): void
     {
         $zipArchive = $this->getMockBuilder(\ZipArchive::class)->getMock();
 
         $content = 'This is a test content without any file references.';
 
-        $result = $this->exportService->processFileRelations($zipArchive, $content);
+        $result = $this->exportService->processConfigYamlFileRelations($zipArchive, $content);
 
         self::assertEquals($content, $result);
     }
 
     #[Test]
-    public function processFileRelationsWithInvalidFileReferencesReturnsOriginalContent(): void
+    public function processConfigYamlFileRelationsWithInvalidFileReferencesReturnsOriginalContent(): void
     {
         $zipArchive = $this->getMockBuilder(\ZipArchive::class)->getMock();
 
         $content = 'This contains invalid file references: t3://file?uid=invalid';
 
-        $result = $this->exportService->processFileRelations($zipArchive, $content);
+        $result = $this->exportService->processConfigYamlFileRelations($zipArchive, $content);
 
         self::assertEquals($content, $result);
     }
