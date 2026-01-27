@@ -125,7 +125,12 @@ class SiteConfigurationExportService
         $fileContents = $this->getFileContents($fullPath);
 
         if (pathinfo($fullPath, PATHINFO_EXTENSION) == 'yaml') {
-            $fileContents = $this->processFileRelations($zip, $fileContents);
+            // Separate processing for config.yaml and settings.yaml
+            if (basename($file) === 'settings.yaml') {
+                $fileContents = $this->processSettingsYamlFileRelations($zip, $fileContents);
+            } elseif (basename($file) === 'config.yaml') {
+                $fileContents = $this->processConfigYamlFileRelations($zip, $fileContents);
+            }
         }
 
         $zip->addFromString($file, $fileContents);
@@ -136,7 +141,11 @@ class SiteConfigurationExportService
         return is_readable($fileName) ? (string)file_get_contents($fileName) : '';
     }
 
-    public function processFileRelations(\ZipArchive $zip, string $content): string
+    /**
+     * Processes file relations in config.yaml
+     * Handles t3://file?uid=... links and converts them to t3://file?identifier=... format
+     */
+    public function processConfigYamlFileRelations(\ZipArchive $zip, string $content): string
     {
         return preg_replace_callback(
             '/t3\:\/\/file\?uid=[0-9]+/',
@@ -145,6 +154,80 @@ class SiteConfigurationExportService
             },
             $content
         ) ?? '';
+    }
+
+    /**
+     * Processes file relations in settings.yaml
+     * Handles numeric UIDs (e.g., "logos.gsb-logo-big: 994")
+     * Exports the files and converts to t3://file?identifier=... format for import
+     * Non-file numeric values (like page UIDs) remain unchanged
+     *
+     * If the key contains "page", "storage" or "link", it's treated as page/storage reference (not exported as file)
+     */
+    public function processSettingsYamlFileRelations(\ZipArchive $zip, string $content): string
+    {
+        // Remove encrypted password fields first
+        $content = $this->removeEncryptedPasswordFields($content);
+
+        // Process numeric UIDs (e.g., "logos.gsb-logo-big: 994")
+        return preg_replace_callback(
+            '/^([^:]+):\s*[\'"]?(\d+)[\'"]?\s*$/m',
+            function (array $matches) use ($zip) {
+                $key = trim($matches[1]);
+                $numericValue = (int)$matches[2];
+
+                // Check if key indicates a page/storage/link reference (not a file)
+                if ($this->isPageOrStorageReference($key)) {
+                    return $matches[0];
+                }
+
+                // Try to resolve as file UID
+                $fileLink = 't3://file?uid=' . $numericValue;
+                $result = $this->addFileFromIdentifierToZip($zip, $fileLink);
+
+                // If the file was successfully resolved and exported, replace with identifier
+                // This allows the import to find the file in the ZIP archive
+                if ($result !== $fileLink) {
+                    return $key . ': ' . $result;
+                }
+
+                // If not resolved as file, return original value
+                return $matches[0];
+            },
+            $content
+        ) ?? '';
+    }
+
+    /**
+     * Removes encrypted password fields from YAML content
+     * Removes all lines where the value starts with ###ENCRYPTED###
+     */
+    private function removeEncryptedPasswordFields(string $content): string
+    {
+        // Remove lines that contain values starting with ###ENCRYPTED###
+        // Pattern matches: key: '###ENCRYPTED###...' or key: "###ENCRYPTED###..." or key: ###ENCRYPTED###...
+        $result = preg_replace(
+            '/^[^:]+:\s*[\'"]?###ENCRYPTED###[^\r\n]*[\'"]?\s*$/m',
+            '',
+            $content
+        ) ?? $content;
+
+        // Remove multiple consecutive empty lines (more than 2)
+        $result = preg_replace('/\n{3,}/', "\n\n", $result) ?? $result;
+
+        return $result;
+    }
+
+    /**
+     * Checks if a key name indicates a page/storage/link reference (not a file)
+     */
+    private function isPageOrStorageReference(string $key): bool
+    {
+        $keyLower = strtolower($key);
+        return str_contains($keyLower, 'page')
+            || str_contains($keyLower, 'storage')
+            || str_contains($keyLower, 'pid')
+            || str_contains($keyLower, 'link');
     }
 
     /**
@@ -166,9 +249,16 @@ class SiteConfigurationExportService
             return $item;
         }
 
-        $path = '_storage/' . preg_replace('/([0-9]+)\:/', '$1', $file->getCombinedIdentifier());
+        try {
+            $path = '_storage/' . preg_replace('/([0-9]+)\:/', '$1', $file->getCombinedIdentifier());
+            $fileContents = $file->getContents();
 
-        $zip->addFromString($path, $file->getContents());
+            // Add file contents to ZIP (getContents() returns string, never false)
+            $zip->addFromString($path, $fileContents);
+        } catch (\Exception) {
+            // If file cannot be read, return original item
+            return $item;
+        }
 
         return 't3://file?identifier=' . $file->getCombinedIdentifier();
     }
